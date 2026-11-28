@@ -1,6 +1,5 @@
 import {Module} from '@nestjs/common'
 
-import {AuthModule} from '@api/auth'
 import {CartModule} from '@api/cart/cart.module'
 import {UserModule} from '@api/users'
 import {SessionModule} from '@api/session'
@@ -18,6 +17,7 @@ import {
     SHIPPING_PARCEL_ESTIMATOR,
     SHIPPING_QUOTE_CACHE,
 } from '@common/di'
+import {ResilienceModule} from "@common/resilience";
 
 import {IShippingCarrier} from './application'
 import {
@@ -38,7 +38,7 @@ import {
 import {AdminShipmentController, AdminShippingMethodController, ShippingController} from './presentation'
 
 @Module({
-    imports: [DatabaseModule, CartModule, UserModule, SessionModule, AuthModule],
+    imports: [DatabaseModule, CartModule, UserModule, SessionModule, ResilienceModule],
     controllers: [ShippingController, AdminShippingMethodController, AdminShipmentController],
     providers: [
         RateTableCarrier,

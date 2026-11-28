@@ -17,6 +17,7 @@
     "foreignKeyConflict": "Reference conflict in the database."
   },
   "file": {
+    "storageUnavailable": "File storage is temporarily unavailable. Please try again later.",
     "fileTypeNotAllowed": "The file type '{contentType}' is not allowed. Allowed file types: {allowed}.",
     "fileTooLarge": "The file exceeds the maximum allowed size of {maxSizeBytes} bytes.",
     "fileNotFound": "The requested file was not found.",

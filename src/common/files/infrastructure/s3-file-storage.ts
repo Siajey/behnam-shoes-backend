@@ -1,18 +1,10 @@
-import {
-    DeleteObjectsCommand,
-    HeadBucketCommand,
-    HeadObjectCommand,
-    S3Client,
-} from '@aws-sdk/client-s3'
+import {DeleteObjectsCommand, HeadBucketCommand, HeadObjectCommand, S3Client,} from '@aws-sdk/client-s3'
 import {createPresignedPost} from '@aws-sdk/s3-presigned-post'
 
-import {
-    FileStorage,
-    StoredObjectInfo,
-    UploadRequest,
-    UploadTarget,
-} from '@common/storage'
+import {FileStorage, FileStorageUnavailableError, StoredObjectInfo, UploadRequest, UploadTarget,} from '@common/storage'
 import {ILogger} from "@common/logger";
+import {CircuitBreakerError, ICircuitBreaker} from "@common/resilience";
+import {isS3Outage} from "./s3-outage";
 
 export interface S3StorageSettings {
     bucket: string
@@ -23,9 +15,11 @@ export interface S3StorageSettings {
 const CACHE_CONTROL = 'public, max-age=31536000, immutable'
 
 export class S3FileStorage extends FileStorage {
+
     constructor(
         private readonly client: S3Client,
         private readonly settings: S3StorageSettings,
+        private readonly breaker: ICircuitBreaker,
         private readonly logger: ILogger,
     ) {
         super()
@@ -75,40 +69,40 @@ export class S3FileStorage extends FileStorage {
     }
 
     async head(key: string): Promise<StoredObjectInfo | null> {
-        try {
-            const result = await this.client.send(
-                new HeadObjectCommand({Bucket: this.settings.bucket, Key: key}),
-            )
-
-            return {
-                key,
-                sizeBytes: result.ContentLength ?? 0,
-                contentType: result.ContentType ?? null,
+        return this.call(async () => {
+            try {
+                const result = await this.client.send(
+                    new HeadObjectCommand({Bucket: this.settings.bucket, Key: key}),
+                )
+                return {key, sizeBytes: result.ContentLength ?? 0, contentType: result.ContentType ?? null}
+            } catch (error) {
+                const e = error as { name?: string; $metadata?: { httpStatusCode?: number } }
+                if (e.name === 'NotFound' || e.$metadata?.httpStatusCode === 404) return null
+                throw error
             }
-        } catch (error) {
-            const e = error as { name?: string; $metadata?: { httpStatusCode?: number } }
-            if (e.name === 'NotFound' || e.$metadata?.httpStatusCode === 404) return null
-            throw error
-        }
+        })
     }
 
-    async delete(keys: string[]) {
+    async delete(keys: string[]): Promise<void> {
+        await this.call(() => this.client.send(
+            new DeleteObjectsCommand({
+                Bucket: this.settings.bucket,
+                Delete: {Objects: keys.map((key) => ({Key: key}))},
+            })))
+    }
+
+    private async call<T>(operation: () => Promise<T>): Promise<T> {
         try {
-            await this.client.send(
-                new DeleteObjectsCommand({
-                    Bucket: this.settings.bucket,
-                    Delete: {Objects: keys.map((key) => ({Key: key}))},
-                }),
-            )
-        } catch (err) {
-            this.logger.error('Failed to delete files from R2', {
+            return await this.breaker.execute(operation)
+        } catch (error) {
+            this.logger.error(`Failed to ${operation.name} files from R2`, {
                 module: 's3FileStorage',
-                event: 'file.delete',
-                operation: 'deleteFiles',
-                data: {keys},
-                err,
+                event: `file.${operation.name}`,
+                operation: operation.name,
+                err: error,
             })
-            throw err
+            if (error instanceof CircuitBreakerError || isS3Outage(error)) throw new FileStorageUnavailableError()
+            throw error
         }
     }
 

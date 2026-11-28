@@ -17,6 +17,7 @@
     "foreignKeyConflict": "تعارض در ارجاع به داده‌های پایگاه داده رخ داده است."
   },
   "file": {
+    "storageUnavailable": "ذخیره‌سازی فایل در حال حاضر در دسترس نیست. لطفاً بعداً دوباره تلاش کنید.",
     "fileTypeNotAllowed": "نوع فایل «{contentType}» مجاز نیست. انواع فایل‌های مجاز: {allowed}.",
     "fileTooLarge": "حجم فایل از حداکثر اندازه مجاز ({maxSizeBytes} بایت) بیشتر است.",
     "fileNotFound": "فایل موردنظر یافت نشد.",

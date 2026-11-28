@@ -1,4 +1,4 @@
-import { NotFoundError, ValidationError } from '@common/errors'
+import {AppError, NotFoundError, ValidationError} from '@common/errors'
 
 export class FileTypeNotAllowedError extends ValidationError {
   constructor(contentType: string, allowed: readonly string[]) {
@@ -28,4 +28,10 @@ export class FileNotFoundError extends NotFoundError {
       details: { key },
     })
   }
+}
+
+export class FileStorageUnavailableError extends AppError {
+    constructor() {
+        super({ message: 'errors.file.storageUnavailable', code: 'FILE_STORAGE_UNAVAILABLE', status: 503 })
+    }
 }

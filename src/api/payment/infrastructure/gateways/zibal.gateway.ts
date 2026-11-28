@@ -9,7 +9,8 @@ import {
 } from '@api/payment/application'
 import {PaymentGatewayError} from '@api/payment/domain'
 import {ConfigProvider} from '@common/configuration'
-import {CONFIG_PROVIDER} from '@common/di'
+import {CIRCUIT_BREAKER_FACTORY, CONFIG_PROVIDER} from '@common/di'
+import {CircuitBreakerError, ICircuitBreaker, ICircuitBreakerFactory} from "@common/resilience";
 
 interface ZibalResponse {
     result: number;
@@ -22,12 +23,31 @@ interface ZibalResponse {
     paidAt?: string
 }
 
+const REQUEST_TIMEOUT_MS = 10_000
+
+const isGatewayOutage = (error: unknown): boolean => {
+    if (!(error instanceof PaymentGatewayError)) return false
+    const code = (error.details as { code?: string }).code ?? ''
+    return code === 'unreachable' || code === 'invalid_response' || code === 'http_429' || /^http_5\d\d$/.test(code)
+}
+
 @Injectable()
 export class ZibalGateway implements IPaymentGateway {
     readonly name = 'zibal';
     readonly currencies = ['IRT'] as const
+    private readonly breaker: ICircuitBreaker
 
-    constructor(@Inject(CONFIG_PROVIDER) private readonly config: ConfigProvider) {
+    constructor(
+        @Inject(CONFIG_PROVIDER) private readonly config: ConfigProvider,
+        @Inject(CIRCUIT_BREAKER_FACTORY) breakers: ICircuitBreakerFactory,
+    ) {
+        this.breaker = breakers.create({
+            name: 'zibal',
+            isFailure: isGatewayOutage,
+            volumeThreshold: 3,
+            rollingWindowMs: 60_000,
+            resetTimeoutMs: 30_000,
+        })
     }
 
     async requestPayment(request: GatewayPaymentRequest): Promise<GatewayPaymentTarget> {
@@ -91,20 +111,37 @@ export class ZibalGateway implements IPaymentGateway {
     }
 
     private async post(path: string, stage: string, payload: object): Promise<ZibalResponse> {
+        try {
+            return await this.breaker.execute(() => this.send(path, stage, payload))
+        } catch (error) {
+            if (error instanceof CircuitBreakerError) {
+                throw new PaymentGatewayError({ gateway: this.name, stage, code: 'circuit_open' })
+            }
+            throw error
+        }
+    }
+
+    private async send(path: string, stage: string, payload: object): Promise<ZibalResponse> {
         let response: Response
         try {
             response = await fetch(`${this.baseUrl()}/v1/${path}`, {
-                method: 'POST', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify(payload), signal: AbortSignal.timeout(15_000)
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
             })
         } catch {
-            throw new PaymentGatewayError({gateway: this.name, stage, code: 'unreachable'})
+            throw new PaymentGatewayError({ gateway: this.name, stage, code: 'unreachable' })
         }
-        if (!response.ok) throw new PaymentGatewayError({gateway: this.name, stage, code: `http_${response.status}`})
+
+        if (!response.ok) {
+            throw new PaymentGatewayError({ gateway: this.name, stage, code: `http_${response.status}` })
+        }
+
         try {
-            return await response.json() as ZibalResponse
+            return (await response.json()) as ZibalResponse
         } catch {
-            throw new PaymentGatewayError({gateway: this.name, stage, code: 'invalid_json'})
+            throw new PaymentGatewayError({ gateway: this.name, stage, code: 'invalid_response' })
         }
     }
 }
