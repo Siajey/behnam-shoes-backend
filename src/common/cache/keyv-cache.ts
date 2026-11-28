@@ -1,8 +1,9 @@
 import Keyv from 'keyv'
 
-import { ILogger } from '@common/logger'
+import {ILogger} from '@common/logger'
+import {CircuitBreakerError, ICircuitBreaker} from "@common/resilience";
 
-import { ICache } from './cache.interface'
+import {ICache} from './cache.interface'
 
 const OPERATION_TIMEOUT_MS = 500
 const ERROR_LOG_INTERVAL_MS = 60_000
@@ -13,12 +14,14 @@ export class KeyvCache implements ICache {
 
     constructor(
         private readonly keyv: Keyv,
+        private readonly breaker: ICircuitBreaker,
         private readonly logger: ILogger,
-    ) {}
+    ) {
+    }
 
     async get<T>(key: string): Promise<T | undefined> {
         try {
-            return await this.guard(this.keyv.get<T>(key))
+            return await this.breaker.execute(() => this.guard(this.keyv.get<T>(key)))
         } catch (error) {
             this.report('get', error)
             return undefined
@@ -27,7 +30,9 @@ export class KeyvCache implements ICache {
 
     async set<T>(key: string, value: T, ttlSeconds?: number): Promise<void> {
         try {
-            await this.guard(this.keyv.set(key, value, ttlSeconds ? ttlSeconds * 1000 : undefined))
+            await this.breaker.execute(() =>
+                this.guard(this.keyv.set(key, value, ttlSeconds ? ttlSeconds * 1000 : undefined)),
+            )
         } catch (error) {
             this.report('set', error)
         }
@@ -35,11 +40,12 @@ export class KeyvCache implements ICache {
 
     async delete(key: string): Promise<void> {
         try {
-            await this.guard(this.keyv.delete(key))
+            await this.breaker.execute(() => this.guard(this.keyv.delete(key)))
         } catch (error) {
             this.report('delete', error)
         }
     }
+
 
     async remember<T>(key: string, ttlSeconds: number, loader: () => Promise<T>): Promise<T> {
         const cached = await this.get<T>(key)
@@ -75,6 +81,7 @@ export class KeyvCache implements ICache {
     }
 
     private report(operation: string, error: unknown): void {
+        if (error instanceof CircuitBreakerError) return
         const now = Date.now()
         if (now - this.lastErrorLoggedAt < ERROR_LOG_INTERVAL_MS) return
         this.lastErrorLoggedAt = now

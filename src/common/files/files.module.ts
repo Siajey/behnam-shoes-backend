@@ -1,17 +1,15 @@
 import {S3Client} from '@aws-sdk/client-s3'
 import {Module} from '@nestjs/common'
+import {NodeHttpHandler} from '@smithy/node-http-handler'
 
 import {ConfigProvider} from '@common/configuration'
-import {
-    APP_LOGGER_SERVICE,
-    CONFIG_PROVIDER,
-    FILE_STORAGE,
-    S3_CLIENT,
-} from '@common/di'
+import {APP_LOGGER_SERVICE, CIRCUIT_BREAKER_FACTORY, CONFIG_PROVIDER, FILE_STORAGE, S3_CLIENT,} from '@common/di'
 
 import {createFileStorage, FilesStorageHealthCheck} from './infrastructure'
+import {ResilienceModule} from "@common/resilience";
 
 @Module({
+    imports: [ResilienceModule],
     providers: [
         {
             provide: S3_CLIENT,
@@ -28,15 +26,18 @@ import {createFileStorage, FilesStorageHealthCheck} from './infrastructure'
                     },
                     requestChecksumCalculation: 'WHEN_REQUIRED',
                     responseChecksumValidation: 'WHEN_REQUIRED',
+                    maxAttempts: 2,
+                    requestHandler: new NodeHttpHandler({connectionTimeout: 3_000, requestTimeout: 10_000}),
                 }),
         },
         {
             provide: FILE_STORAGE,
-            inject: [CONFIG_PROVIDER, S3_CLIENT,APP_LOGGER_SERVICE],
+            inject: [CONFIG_PROVIDER, S3_CLIENT, CIRCUIT_BREAKER_FACTORY, APP_LOGGER_SERVICE],
             useFactory: createFileStorage,
         },
         FilesStorageHealthCheck,
     ],
     exports: [FILE_STORAGE],
 })
-export class FilesModule {}
+export class FilesModule {
+}

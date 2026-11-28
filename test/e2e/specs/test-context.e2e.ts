@@ -15,7 +15,7 @@ import {
 import {IUserRepository} from '@api/users/domain'
 import {UserRepository} from '@api/users/infrastructure'
 import {
-    CACHE_SERVICE,
+    CACHE_SERVICE, CIRCUIT_BREAKER_FACTORY,
     CONFIG_PROVIDER,
     FILE_STORAGE,
     PAYMENT_GATEWAYS,
@@ -32,6 +32,7 @@ import {fakeFileStorage} from "../util/fake-file-storage";
 import {fakePaymentGateway} from "../util/fake-payment-gateway";
 import {fakeShippingCarrier, fakeTipax} from "../util/fake-shipping-carrier";
 import {NoopCache} from "@common/cache";
+import {PassThroughCircuitBreakerFactory} from "@common/resilience";
 
 export type TestContext = {
     app: NestFastifyApplication
@@ -58,6 +59,7 @@ export const testContextE2e = async (): Promise<TestContext> => {
         .overrideProvider(SHIPPING_QUOTE_CACHE)
         .useValue({getOrLoad: (_key: string, loader: () => Promise<unknown>) => loader()})
         .overrideProvider(CACHE_SERVICE).useClass(NoopCache)
+        .overrideProvider(CIRCUIT_BREAKER_FACTORY).useClass(PassThroughCircuitBreakerFactory)
         .compile()
 
 

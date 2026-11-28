@@ -3,16 +3,17 @@ import KeyvRedis from '@keyv/redis'
 import Keyv from 'keyv'
 import {readFileSync} from 'fs'
 
-import {APP_LOGGER_SERVICE, CACHE_MANAGER, CACHE_SERVICE, CONFIG_PROVIDER} from '@common/di'
+import {APP_LOGGER_SERVICE, CACHE_MANAGER, CACHE_SERVICE, CIRCUIT_BREAKER_FACTORY, CONFIG_PROVIDER} from '@common/di'
 import {ConfigProvider, CustomConfigModule} from '@common/configuration'
 import {ILogger} from '@common/logger'
 
 import {ICache} from "./cache.interface";
 import {NoopCache} from "./noop-cache";
 import {KeyvCache} from "./keyv-cache";
+import {ICircuitBreakerFactory, ResilienceModule} from "@common/resilience";
 
 @Module({
-    imports: [CustomConfigModule],
+    imports: [CustomConfigModule, ResilienceModule],
     providers: [
         {
             provide: CACHE_MANAGER,
@@ -73,9 +74,14 @@ import {KeyvCache} from "./keyv-cache";
         },
         {
             provide: CACHE_SERVICE,
-            inject: [CACHE_MANAGER, CONFIG_PROVIDER, APP_LOGGER_SERVICE],
-            useFactory: (keyv: Keyv, config: ConfigProvider, logger: ILogger): ICache =>
-                config.getOptional('NODE_ENV') === 'test' ? new NoopCache() : new KeyvCache(keyv, logger),
+            inject: [CACHE_MANAGER, CONFIG_PROVIDER, CIRCUIT_BREAKER_FACTORY, APP_LOGGER_SERVICE],
+            useFactory: (keyv: Keyv, config: ConfigProvider, breakers: ICircuitBreakerFactory, logger: ILogger): ICache =>
+                config.getOptional('NODE_ENV') === 'test' ? new NoopCache() : new KeyvCache(keyv, breakers.create({
+                    name: 'redis-cache',
+                    volumeThreshold: 5,
+                    rollingWindowMs: 10_000,
+                    resetTimeoutMs: 15_000,
+                }), logger),
         },
     ],
     exports: [CACHE_SERVICE],

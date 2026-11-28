@@ -72,10 +72,11 @@ import {CustomCacheModule} from "@common/cache";
     ],
     providers: [
         {provide: CATALOG_CACHE, useClass: CatalogCache},
+        ProductQueryRepository,
         {provide: PRODUCT_REPOSITORY, useClass: ProductRepository},
         {
             provide: PRODUCT_QUERY_REPOSITORY,
-            inject: [ProductQueryRepository, CatalogCache],
+            inject: [ProductQueryRepository, CATALOG_CACHE],
             useFactory: (inner: ProductQueryRepository, cache: CatalogCache) =>
                 new CachedProductQueryRepository(inner, cache),
         },
