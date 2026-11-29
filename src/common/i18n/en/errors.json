@@ -114,11 +114,11 @@
   "cart": {
     "couponInvalid": "This coupon is invalid or cannot be applied to your cart.",
     "itemNotFound": "The cart item was not found.",
-    "itemLimitReached": "You cannot add more than {{max}} different items to your cart.",
-    "quantityLimitExceeded": "The maximum allowed quantity per item is {{max}}.",
+    "itemLimitReached": "You cannot add more than {max} different items to your cart.",
+    "quantityLimitExceeded": "The maximum allowed quantity per item is {max}.",
     "invalidQuantity": "The requested quantity is invalid.",
     "variantUnavailable": "This product variant is currently unavailable.",
-    "insufficientStock": "Insufficient stock. Only {{available}} items are available.",
+    "insufficientStock": "Insufficient stock. Only {available} items are available.",
     "checkoutBlocked": "Your cart contains items that cannot be purchased. Please review your cart and try again.",
     "versionConflict": "Your cart has been updated by another request. Please refresh your cart and try again."
   },
@@ -128,24 +128,24 @@
   },
   "discount": {
     "notFound": "The requested discount was not found.",
-    "invalid": "The discount is invalid: {{reason}}."
+    "invalid": "The discount is invalid: {reason}."
   },
   "coupon": {
     "notFound": "The requested coupon was not found.",
     "codeAlreadyExists": "A coupon with this code already exists.",
-    "invalid": "The coupon is invalid: {{reason}}.",
+    "invalid": "The coupon is invalid: {reason}.",
     "hasRedemptions": "This coupon cannot be modified or deleted because it has already been redeemed.",
-    "limitReached": "The coupon usage limit has been reached: {{reason}}."
+    "limitReached": "The coupon usage limit has been reached: {reason}."
   },
   "order": {
     "notFound": "Order not found.",
     "empty": "An order must contain at least one item.",
-    "invalidStatusTransition": "The order cannot be changed from '{{from}}' to '{{to}}'.",
+    "invalidStatusTransition": "The order cannot be changed from '{from}' to '{to}'.",
     "versionConflict": "The order has been modified by another operation. Please try again.",
-    "priceChanged": "The order total has changed from {{expectedTotal}} to {{actualTotal}}. Please review the updated price before proceeding.",
-    "couponInvalid": "The applied coupon is no longer valid. {{reason}}",
-    "recipientIncomplete": "The recipient information is incomplete. Please provide: {{missing}}.",
-    "notPayable": "This order cannot be paid for in its current status: {{status}}.",
+    "priceChanged": "The order total has changed from {expectedTotal} to {actualTotal}. Please review the updated price before proceeding.",
+    "couponInvalid": "The applied coupon is no longer valid. {reason}",
+    "recipientIncomplete": "The recipient information is incomplete. Please provide: {missing}.",
+    "notPayable": "This order cannot be paid for in its current status: {status}.",
     "invalidIdempotencyKey": "The idempotency key is missing or invalid. Please provide a valid idempotency key."
   },
   "insights": {
@@ -160,12 +160,12 @@
   },
   "shipping": {
     "methodNotFound": "The requested shipping method was not found.",
-    "methodCodeAlreadyExists": "A shipping method with the code '{{code}}' already exists.",
-    "invalidMethod": "The selected shipping method is invalid: {{reason}}.",
+    "methodCodeAlreadyExists": "A shipping method with the code '{code}' already exists.",
+    "invalidMethod": "The selected shipping method is invalid: {reason}.",
     "quoteUnavailable": "Shipping quote is currently unavailable for method {methodCode}.",
-    "invalidDestination": "The shipping destination is invalid. Please check the '{{field}}' field.",
-    "carrierNotSupported": "The shipping carrier '{{carrier}}' is not supported.",
-    "carrierFailed": "Failed to communicate with the shipping carrier '{{carrier}}' during the '{{stage}}' stage.",
+    "invalidDestination": "The shipping destination is invalid. Please check the '{field}' field.",
+    "carrierNotSupported": "The shipping carrier '{carrier}' is not supported.",
+    "carrierFailed": "Failed to communicate with the shipping carrier '{carrier}' during the '{stage}' stage.",
     "invalidTrackingCode": "The tracking code is invalid for the selected carrier.",
     "shipmentNotFound": "Shipment not found.",
     "shipmentFinal": "This shipment has already reached a final status and cannot be modified.",
@@ -176,10 +176,11 @@
     "alreadyExists": "You have already submitted a review for this product.",
     "purchaseRequired": "You must purchase this product before you can review it.",
     "productNotFound": "Product not found.",
-    "invalid": "The review is invalid: {reason}",    "replyNotFound": "The review reply not found.",
+    "invalid": "The review is invalid: {reason}",
+    "replyNotFound": "The review reply not found.",
     "versionConflict": "The review has been modified by another request. Please refresh and try again."
   },
   "settings": {
-    "invalid": "Invalid setting: {reason}"
+    "invalid": "Invalid setting: {reason} (slide index: {slideIndex})."
   }
 }
