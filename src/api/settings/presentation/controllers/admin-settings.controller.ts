@@ -1,10 +1,10 @@
 import {Body, Controller, Delete, Get, Inject, Post, Put} from '@nestjs/common'
 
-import {ICreateSettingsImageUpload, IGetSettings, IRemoveHeroImage, IUpdateHero,} from '@api/settings/application'
+import {ICreateSettingsImageUpload, IGetSettings, IResetHero, IUpdateHero,} from '@api/settings/application'
 import {User} from '@api/users/domain'
 import {SuccessResponse} from '@common/api'
 import {AdminOnly, AdminWriteOnly, ReqUser} from '@common/decorator'
-import {CREATE_SETTINGS_IMAGE_UPLOAD, FILE_STORAGE, GET_SETTINGS, REMOVE_HERO_IMAGE, UPDATE_HERO,} from '@common/di'
+import {CREATE_SETTINGS_IMAGE_UPLOAD, FILE_STORAGE, GET_SETTINGS, RESET_HERO, UPDATE_HERO,} from '@common/di'
 import {ZodValidationPipe} from '@common/validations'
 import {IFileStorage} from '@common/storage'
 
@@ -16,7 +16,7 @@ export default class AdminSettingsController {
     constructor(
         @Inject(GET_SETTINGS) private readonly getSettings: IGetSettings,
         @Inject(UPDATE_HERO) private readonly updateHero: IUpdateHero,
-        @Inject(REMOVE_HERO_IMAGE) private readonly removeHeroImage: IRemoveHeroImage,
+        @Inject(RESET_HERO) private readonly resetHero: IResetHero,
         @Inject(CREATE_SETTINGS_IMAGE_UPLOAD) private readonly createUpload: ICreateSettingsImageUpload,
         @Inject(FILE_STORAGE) private readonly storage: IFileStorage,
     ) {
@@ -72,15 +72,15 @@ export default class AdminSettingsController {
         })
     }
 
-    @Delete('hero/image')
+    @Delete('hero')
     @AdminWriteOnly()
-    async removeHeroImageController(@ReqUser() user: User) {
-        const hero = await this.removeHeroImage.execute(user.id)
+    async resetHeroController(@ReqUser() user: User) {
+        const hero = await this.resetHero.execute(user.id)
         return new SuccessResponse({
-            messageObj: {message: 'common.settings.heroImageRemoveSuccess'},
-            code: 'SETTINGS_HERO_IMAGE_REMOVE_SUCCESS',
-            path: '/admin/settings/hero/image',
-            data: {hero: SettingsPresenter.hero(hero, this.urlOf)},
+            messageObj: { message: 'common.settings.heroResetSuccess' },
+            code: 'SETTINGS_HERO_RESET_SUCCESS',
+            path: '/admin/settings/hero',
+            data: { hero: SettingsPresenter.hero(hero, this.urlOf) },
         })
     }
 }
