@@ -51,7 +51,8 @@ describe('Brand and category images (e2e)', () => {
             expect(data).toEqual({
                 key: expect.stringMatching(new RegExp(`^${folder}\\d{4}/\\d{2}/[0-9a-f-]{36}\\.png$`)),
                 uploadUrl: expect.stringContaining(data.key),
-                method: 'PUT',
+                fields: expect.any(Object),
+                method: 'POST',
                 headers: {'Content-Type': 'image/png', 'Cache-Control': expect.any(String)},
                 expiresInSeconds: expect.any(Number),
                 publicUrl: cdnUrl(data.key),

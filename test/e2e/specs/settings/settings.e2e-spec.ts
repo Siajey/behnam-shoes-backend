@@ -79,13 +79,13 @@ describe('Settings: hero image (e2e)', () => {
     describe('POST /admin/settings/images/upload-url', () => {
         it('returns a presigned target in the settings folder', async () => {
             const res = await admin.post(UPLOAD_URL, {contentType: 'image/png', sizeBytes: 5000})
-
             expectOk(res, 200, 'SETTINGS_UPLOAD_URL_SUCCESS')
             const data = res.json().data
             expect(data).toEqual({
                 key: expect.stringMatching(/^settings\/\d{4}\/\d{2}\/[0-9a-f-]{36}\.png$/),
                 method: 'POST',
-                url: expect.stringContaining(data.key),
+                fields: expect.any(Object),
+                uploadUrl: expect.stringContaining(data.key),
                 headers: {'Content-Type': 'image/png', 'Cache-Control': expect.any(String)},
                 expiresInSeconds: expect.any(Number),
                 publicUrl: cdnUrl(data.key),
