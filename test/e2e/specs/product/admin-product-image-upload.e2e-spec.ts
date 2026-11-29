@@ -54,8 +54,9 @@ describe('Admin products: image upload (e2e)', () => {
             const data = res.json().data
             expect(data).toEqual({
                 key: expect.any(String),
+                fields: expect.any(Object),
                 uploadUrl: expect.stringContaining(data.key),
-                method: 'PUT',
+                method: 'POST',
                 headers: {'Content-Type': 'image/png', 'Cache-Control': expect.any(String)},
                 expiresInSeconds: expect.any(Number),
                 publicUrl: cdnUrl(data.key),

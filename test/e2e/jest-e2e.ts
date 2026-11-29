@@ -6,7 +6,7 @@ const config: Config = {
   rootDir: '../..',
   // testRegex: 'cache-session.e2e-spec.ts$',
   //   testRegex: 'review.*\\.e2e-spec\\.ts$',
-    testRegex: 'shipping/shipping-tracking.e2e-spec.ts$',
+    testRegex: 'settings/settings.e2e-spec.ts$',
     transform: {
     '^.+\\.ts$': [
       'ts-jest',
