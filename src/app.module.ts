@@ -25,6 +25,7 @@ import {InsightsModule} from "@api/insights/insights.module";
 import {PaymentModule} from "@api/payment/payment.module";
 import {ReviewModule} from "@api/review/review.module";
 import {SettingsModule} from "@api/settings";
+import {StoriesModule} from "@api/stories/stories.module";
 
 @Module({
     imports: [
@@ -61,7 +62,8 @@ import {SettingsModule} from "@api/settings";
         InsightsModule,
         PaymentModule,
         ReviewModule,
-        SettingsModule
+        SettingsModule,
+        StoriesModule
     ],
     providers: [GlobalExceptionFilter, ApiResponseInterceptor],
 })

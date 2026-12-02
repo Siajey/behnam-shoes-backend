@@ -2,10 +2,9 @@ import {
     buildHero, DEFAULT_SETTINGS, HeroSetting, heroImageKeys, ISettingRepository,
 } from '@api/settings/domain'
 import { ILogger } from '@common/logger'
-import { IFileStorage } from '@common/storage'
+import {discardFile, IFileStorage} from '@common/storage'
 
 import { SETTINGS_IMAGE_UPLOAD_POLICY } from '../constants'
-import { discardFile } from '../helpers'
 import { IUpdateHero, UpdateHeroCommand } from '../interfaces'
 
 export default class UpdateHeroUseCase implements IUpdateHero {

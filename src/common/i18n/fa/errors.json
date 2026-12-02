@@ -187,6 +187,10 @@
   },
   "settings": {
     "invalid": "تنظیم نامعتبر است: {reason} (شماره اسلاید: {slideIndex})."
+  },
+  "story": {
+    "notFound": "داستان یافت نشد.",
+    "invalid": "داستان نامعتبر است: {reason}."
   }
 }
 

@@ -187,5 +187,9 @@
   },
   "settings": {
     "invalid": "Invalid setting: {reason} (slide index: {slideIndex})."
+  },
+  "story": {
+    "notFound": "The story not found.",
+    "invalid": "Invalid story: {reason}."
   }
 }

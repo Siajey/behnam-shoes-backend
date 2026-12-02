@@ -147,5 +147,19 @@
     "heroUpdateSuccess": "The hero section updated successfully.",
     "heroImageRemoveSuccess": "The hero image removed successfully.",
     "getSuccess": "The settings retrieved successfully."
+  },
+  "story": {
+    "adminListSuccess": "The stories retrieved successfully.",
+    "uploadUrlSuccess": "The story image upload URL generated successfully.",
+    "adminGetSuccess": "The story retrieved successfully.",
+    "viewersSuccess": "The story viewers retrieved successfully.",
+    "createSuccess": "The story created successfully.",
+    "editSuccess": "The story updated successfully.",
+    "deleteSuccess": "The story deleted successfully.",
+    "listSuccess": "The stories retrieved successfully.",
+    "stateSuccess": "Your story state retrieved successfully.",
+    "viewSuccess": "The story marked as viewed successfully.",
+    "likeSuccess": "The story liked successfully.",
+    "unlikeSuccess": "The story unliked successfully."
   }
 }
