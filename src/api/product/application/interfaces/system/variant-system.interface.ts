@@ -11,6 +11,7 @@ export interface UpsertVariantsResult {
     created: number
     updated: number
     unchanged: number
+    overridden: number
     rejectedExternalIds: string[]
     unpublishedProductIds: string[]
 }

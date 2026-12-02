@@ -38,4 +38,6 @@ export interface IOrderRepository {
     findShippedByIds(ids: string[]): Promise<Order[]>
 
     hasPurchasedProduct(userId: string, productId: string): Promise<boolean>
+
+    findClosedIdsSince(since: Date, limit: number): Promise<string[]>
 }

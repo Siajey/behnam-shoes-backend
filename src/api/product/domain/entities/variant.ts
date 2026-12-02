@@ -1,7 +1,19 @@
 import {randomUUID} from 'node:crypto'
 
-import {InvalidVariantPriceError, InvalidVariantStockError} from '../errors'
+import {
+    InvalidVariantFieldError,
+    InvalidVariantPriceError,
+    InvalidVariantStockError,
+    VariantNotOverriddenError
+} from '../errors'
 import {normalizeAttributes} from "@common/util";
+
+export const MANUAL_VARIANT_SOURCE = 'manual'
+
+export interface VariantOverride {
+    by: string
+    at: Date
+}
 
 export interface VariantAttribute {
     name: string
@@ -22,8 +34,27 @@ export interface VariantProps extends ExternalVariantSnapshot {
     source: string
     externalId: string
     productId: string | null
+    manualOverride: VariantOverride | null
     createdAt: Date
     updatedAt: Date
+}
+
+export interface NewManualVariant {
+    sku: string
+    title: string
+    price: number
+    stock: number
+    isActive?: boolean
+    attributes?: VariantAttribute[]
+}
+
+export interface VariantChanges {
+    sku?: string
+    title?: string
+    price?: number
+    stock?: number
+    isActive?: boolean
+    attributes?: VariantAttribute[]
 }
 
 export class Variant {
@@ -48,7 +79,74 @@ export class Variant {
             id: randomUUID(),
             source,
             externalId,
+            manualOverride: null,
             productId: null,
+            createdAt: now,
+            updatedAt: now,
+        })
+    }
+
+
+    private static cleanText(value: string, max: number, field: string): string {
+        const text = value.trim()
+        if (text.length < 1 || text.length > max) throw new InvalidVariantFieldError(field)
+        return text
+    }
+
+    get isManual(): boolean {
+        return this.props.source === MANUAL_VARIANT_SOURCE
+    }
+
+    get manualOverride(): VariantOverride | null {
+        return this.props.manualOverride
+    }
+
+    get hasManualOverride(): boolean {
+        return this.props.manualOverride !== null
+    }
+
+    edit(changes: VariantChanges, actorId: string): void {
+        const next: ExternalVariantSnapshot = {
+            sku: changes.sku !== undefined ? Variant.cleanText(changes.sku, 100, 'sku') : this.props.sku,
+            title: changes.title !== undefined ? Variant.cleanText(changes.title, 255, 'title') : this.props.title,
+            price: changes.price ?? this.props.price,
+            stock: changes.stock ?? this.props.stock,
+            isActive: changes.isActive ?? this.props.isActive,
+            attributes: changes.attributes ?? [...this.props.attributes],
+        }
+        Variant.assertSnapshot(next)
+
+        const now = new Date()
+        Object.assign(this.props, next, {attributes: normalizeAttributes(next.attributes), updatedAt: now})
+        if (!this.isManual) this.props.manualOverride = {by: actorId, at: now}
+    }
+
+    releaseOverride(): void {
+        if (!this.props.manualOverride) throw new VariantNotOverriddenError()
+        this.props.manualOverride = null
+        this.props.updatedAt = new Date()
+    }
+
+    static createManual(input: NewManualVariant): Variant {
+        const snapshot: ExternalVariantSnapshot = {
+            sku: Variant.cleanText(input.sku, 100, 'sku'),
+            title: Variant.cleanText(input.title, 255, 'title'),
+            price: input.price,
+            stock: input.stock,
+            isActive: input.isActive ?? true,
+            attributes: input.attributes ?? [],
+        }
+        Variant.assertSnapshot(snapshot)
+
+        const now = new Date()
+        return new Variant({
+            ...snapshot,
+            attributes: normalizeAttributes(snapshot.attributes),
+            id: randomUUID(),
+            source: MANUAL_VARIANT_SOURCE,
+            externalId: randomUUID(), // satisfies UNIQUE(source, external_id), nothing outside ever looks it up
+            productId: null,
+            manualOverride: null,
             createdAt: now,
             updatedAt: now,
         })
@@ -87,7 +185,9 @@ export class Variant {
         return this.props.id
     }
 
-    get title() { return this.props.title }
+    get title() {
+        return this.props.title
+    }
 
     get source() {
         return this.props.source

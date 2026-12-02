@@ -17,13 +17,14 @@ import {IPlaceOrder, PlaceOrderCommand} from '../../interfaces'
 import {
     ICartGateway,
     IOrderPromotions,
-    IOrderShippingQuotes,
+    IOrderShippingQuotes, IOrderStock,
     IShippingDetailsProvider,
     IVariantRefProvider,
     PromotionResult,
     ShippingDetails,
 } from '../../ports'
 import {DEFAULT_SHOP_CURRENCY} from "@common/money";
+import {releaseStockQuietly, toStockItems} from "../../helpers";
 
 export default class PlaceOrderUseCase implements IPlaceOrder {
     constructor(
@@ -33,6 +34,7 @@ export default class PlaceOrderUseCase implements IPlaceOrder {
         private readonly variantRefs: IVariantRefProvider,
         private readonly shippingDetails: IShippingDetailsProvider,
         private readonly shippingQuotes: IOrderShippingQuotes,
+        private readonly stock: IOrderStock,
         private readonly config: ConfigProvider,
         private readonly logger: ILogger,
     ) {
@@ -129,18 +131,21 @@ export default class PlaceOrderUseCase implements IPlaceOrder {
         return this.persist(order, priced.coupon, userId)
     }
 
-    private async persist(
-        order: Order,
-        coupon: PromotionResult['coupon'],
-        userId: string,
-    ): Promise<Order> {
+    private async persist(order: Order, coupon: PromotionResult['coupon'], userId: string): Promise<Order> {
+        await this.stock.reserve(order.id, toStockItems(order))
+
         if (coupon.status === 'applied') {
-            await this.promotions.reserveCoupon({
-                couponId: coupon.couponId,
-                userId,
-                orderId: order.id,
-                discountAmount: coupon.discount,
-            })
+            try {
+                await this.promotions.reserveCoupon({
+                    couponId: coupon.couponId,
+                    userId,
+                    orderId: order.id,
+                    discountAmount: coupon.discount,
+                })
+            } catch (error) {
+                await releaseStockQuietly(this.stock, this.logger, order.id, 'PlaceOrderUseCase')
+                throw error
+            }
         }
 
         let orderNumber: number | null
@@ -148,11 +153,13 @@ export default class PlaceOrderUseCase implements IPlaceOrder {
             orderNumber = await this.orders.create(order)
         } catch (error) {
             await this.releaseQuietly(order.id)
+            await releaseStockQuietly(this.stock, this.logger, order.id, 'PlaceOrderUseCase')
             throw error
         }
 
         if (orderNumber === null) {
             await this.releaseQuietly(order.id)
+            await releaseStockQuietly(this.stock, this.logger, order.id, 'PlaceOrderUseCase')
             const existing = await this.orders.findByIdempotencyKey(userId, order.idempotencyKey)
             if (existing) return existing
             throw new OrderVersionConflictError()
@@ -166,10 +173,11 @@ export default class PlaceOrderUseCase implements IPlaceOrder {
             event: 'order.place',
             userId,
             resourceId: order.id,
-            data: {orderNumber, itemCount: order.itemCount, total: order.total, currency: order.currency},
+            data: { orderNumber, itemCount: order.itemCount, total: order.total, currency: order.currency },
         })
         return order
     }
+
 
     private completeRecipient(r: ShippingDetails['recipient']): Recipient {
         const missing = [

@@ -15,6 +15,9 @@ export interface ProductSales {
     unitsSold: number
 }
 
+export interface IReleaseClosedOrderStock {
+    execute(): Promise<{ released: number }>
+}
 
 export interface IExpireUnpaidOrders {
     execute(): Promise<{ expired: number }>

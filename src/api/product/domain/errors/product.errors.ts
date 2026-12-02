@@ -51,22 +51,6 @@ export class TooManyProductImagesError extends ValidationError {
     }
 }
 
-export class VariantNotFoundError extends NotFoundError {
-    constructor(details?: unknown) {
-        super({ message: 'errors.variant.notFound', code: 'VARIANT_NOT_FOUND', details })
-    }
-}
-export class InvalidVariantPriceError extends ValidationError {
-    constructor() {
-        super({ message: 'errors.variant.invalidPrice', code: 'VARIANT_INVALID_PRICE' })
-    }
-}
-export class InvalidVariantStockError extends ValidationError {
-    constructor() {
-        super({ message: 'errors.variant.invalidStock', code: 'VARIANT_INVALID_STOCK' })
-    }
-}
-
 export class CategoryNotFoundError extends NotFoundError {
     constructor(details?: unknown) {
         super({ message: 'errors.category.notFound', code: 'CATEGORY_NOT_FOUND', details })
@@ -117,16 +101,6 @@ export class BrandHasProductsError extends ConflictError {
     }
 }
 
-export class VariantAttributesInvalidError extends ValidationError {
-    constructor(problems: { missing: string[]; invalid: string[]; variantId: string }[]) {
-        super({
-            message: 'errors.variant.invalidAttributes',
-            code: 'VARIANT_INVALID_ATTRIBUTES',
-            details: { problems },
-        })
-    }
-}
-
 export class ProductTypeMismatchError extends ValidationError {
     constructor(type: string) {
         super({
@@ -137,15 +111,6 @@ export class ProductTypeMismatchError extends ValidationError {
     }
 }
 
-export class VariantAlreadyAssignedError extends ConflictError {
-    constructor(variantIds: string[]) {
-        super({
-            message: 'errors.variant.alreadyAssigned',
-            code: 'VARIANT_ALREADY_ASSIGNED',
-            details: { variantIds },
-        })
-    }
-}
 
 export class ProductArchivedError extends ConflictError {
     constructor() {

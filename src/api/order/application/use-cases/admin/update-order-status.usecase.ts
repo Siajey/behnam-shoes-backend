@@ -1,15 +1,16 @@
 import {IOrderRepository, Order, OrderNotFoundError} from '@api/order/domain'
 import {ILogger} from '@common/logger'
 
-import {withOrderRetry} from '../../helpers'
+import {releaseStockQuietly, withOrderRetry} from '../../helpers'
 import {IUpdateOrderStatus, UpdateOrderStatusCommand} from '../../interfaces'
-import {IOrderPromotions, IOrderShipments} from '../../ports'
+import {IOrderPromotions, IOrderShipments, IOrderStock} from '../../ports'
 
 export default class UpdateOrderStatusUseCase implements IUpdateOrderStatus {
     constructor(
         private readonly orders: IOrderRepository,
         private readonly promotions: IOrderPromotions,
         private readonly orderShipment: IOrderShipments,
+        private readonly stock: IOrderStock,
         private readonly logger: ILogger,
     ) {
     }
@@ -61,6 +62,10 @@ export default class UpdateOrderStatusUseCase implements IUpdateOrderStatus {
             }
 
             await this.orders.save(order)
+            if (command.action === 'cancel') {
+                await this.promotions.releaseCoupon(order.id)
+                await releaseStockQuietly(this.stock, this.logger, order.id, 'UpdateOrderStatusUseCase')
+            }
             if (command.action === 'cancel') await this.promotions.releaseCoupon(order.id)
 
             void this.logger.info('Order status updated', {

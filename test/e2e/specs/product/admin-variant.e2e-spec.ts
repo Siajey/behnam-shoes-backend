@@ -82,6 +82,8 @@ describe('Admin variants (e2e)', () => {
                 price: 321,
                 stock: 7,
                 isActive: true,
+                isManual: false,
+                override: null,
                 attributes: expect.arrayContaining([
                     {name: 'size', value: '39'},
                     {name: 'color', value: 'green'},

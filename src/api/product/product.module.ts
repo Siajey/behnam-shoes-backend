@@ -16,7 +16,10 @@ import {
     PRODUCT_RATING_REPOSITORY,
     PRODUCT_REPOSITORY,
     PRODUCT_STATS_REPOSITORY,
+    RELEASE_VARIANT_STOCK,
     REPLACE_PRODUCT_STATS,
+    RESERVE_VARIANT_STOCK,
+    STOCK_REPOSITORY,
     UPSERT_PRODUCT_RATING,
     UPSERT_VARIANTS_FROM_EXTERNAL,
     VARIANT_REPOSITORY,
@@ -39,6 +42,7 @@ import {
     ProductStatsRepository,
     ProductSystemUseCaseProviders,
     ProductVariantAdminUseCaseProviders,
+    StockRepository,
     VariantRepository,
 } from './infrastructure'
 import {
@@ -48,6 +52,7 @@ import {
     AdminProductAttributeController,
     AdminProductController,
     AdminVariantController,
+    AdminVariantManageController,
     BrandController,
     CategoryController,
     ProductController,
@@ -65,6 +70,7 @@ import {CustomCacheModule} from "@common/cache";
         BrandController,
         AdminProductController,
         AdminVariantController,
+        AdminVariantManageController,
         AdminCategoryController,
         AdminBrandController,
         AdminAttributeController,
@@ -88,6 +94,7 @@ import {CustomCacheModule} from "@common/cache";
         {provide: ATTRIBUTE_DEFINITION_REPOSITORY, useClass: AttributeDefinitionRepository},
         {provide: PRODUCT_ATTRIBUTE_REPOSITORY, useClass: ProductAttributeRepository},
         {provide: PRODUCT_RATING_REPOSITORY, useClass: ProductRatingRepository},
+        {provide: STOCK_REPOSITORY, useClass: StockRepository},
         ...ProductAttributeUseCaseProviders,
         ...ProductReadUseCaseProviders,
         ...ProductAdminUseCaseProviders,
@@ -100,7 +107,9 @@ import {CustomCacheModule} from "@common/cache";
         GET_PUBLISHED_PRODUCTS_BY_IDS,
         GET_PUBLISHED_PRODUCT_IDS,
         REPLACE_PRODUCT_STATS,
-        UPSERT_PRODUCT_RATING
+        UPSERT_PRODUCT_RATING,
+        RESERVE_VARIANT_STOCK,
+        RELEASE_VARIANT_STOCK
     ],
 })
 export class ProductModule {

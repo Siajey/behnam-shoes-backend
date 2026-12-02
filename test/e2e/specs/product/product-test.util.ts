@@ -15,8 +15,61 @@ import {
     VARIANT_REPOSITORY,
 } from '@common/di'
 
-import {Api, slug, uid} from '../../util/test.util'
+import {Api, qs, slug, uid} from '../../util/test.util'
 import {cdnUrl, fakeFileStorage} from '../../util/fake-file-storage'
+
+export const manualVariantBody = (overrides: Record<string, unknown> = {}) => ({
+    sku: `MAN-${uid().toUpperCase()}`,
+    title: `Manual ${uid()}`,
+    price: 1000,
+    stock: 10,
+    attributes: [{name: 'size', value: '42'}, {name: 'color', value: 'black'}],
+    ...overrides,
+})
+
+export const createManualVariant = async (admin: Api, overrides: Record<string, unknown> = {}) => {
+    const res = await admin.post('/admin/variants', manualVariantBody(overrides))
+    expect(res.statusCode).toBe(201)
+    return res.json().data
+}
+
+export const editVariant = (admin: Api, id: string, body: Record<string, unknown>) => admin.patch(`/admin/variants/${id}`, body)
+
+/** Finds a variant in the admin list by its (unique) SKU. */
+export const variantBySku = async (admin: Api, sku: string) => {
+    const res = await admin.get(`/admin/variants${qs({q: sku, pageSize: 100})}`)
+    expect(res.statusCode).toBe(200)
+    return (res.json().data.items as any[]).find((v) => v.sku === sku)
+}
+export const stockOfSku = async (admin: Api, sku: string) => (await variantBySku(admin, sku)).stock as number
+
+/** Stock of one variant of a product, read from the admin product detail. */
+export const stockOf = async (admin: Api, productId: string, variantId: string) =>
+    (await getAdminProduct(admin, productId)).variants.find((v: any) => v.id === variantId).stock as number
+
+/** A published product whose variants are all manual (one variant per entry of `specs`). */
+export const createPublishedManualProduct = async (
+    admin: Api,
+    specs: {stock: number; price?: number}[] = [{stock: 10}],
+    options: Record<string, unknown> = {},
+) => {
+    const category = await createCategory(admin)
+    const product = await createProduct(admin, {categoryId: category.id, ...options})
+    const variants: any[] = []
+    for (const [i, spec] of specs.entries()) {
+        variants.push(
+            await createManualVariant(admin, {
+                stock: spec.stock,
+                price: spec.price ?? 1000,
+                attributes: [{name: 'size', value: String(40 + i)}, {name: 'color', value: 'black'}],
+                productId: product.id,
+            }),
+        )
+    }
+    await setGallery(admin, product.id, 1)
+    await publishProduct(admin, product.id)
+    return {id: product.id as string, slug: product.slug as string, name: product.name as string, variants, variantIds: variants.map((v) => v.id as string), skus: variants.map((v) => v.sku as string)}
+}
 
 /** Maps an `options` array to {name: sortedValues} so assertions do not depend on DB ordering. */
 export const optionMap = (options: { name: string; values: string[] }[]) =>

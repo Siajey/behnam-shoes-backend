@@ -3,7 +3,7 @@ import {
     bigint, boolean, check, index, integer, pgTable, primaryKey, uniqueIndex, uuid, varchar,
 } from 'drizzle-orm/pg-core'
 
-import { commonTimestamps } from '@common/db'
+import {commonTimestamps, timestamptz} from '@common/db'
 
 import { products } from './product.model'
 
@@ -19,12 +19,16 @@ export const variants = pgTable(
         stock: integer('stock').notNull(),
         isActive: boolean('is_active').notNull().default(true),
         productId: uuid('product_id').references(() => products.id, { onDelete: 'set null' }),
+        overriddenBy: uuid('overridden_by'),
+        overriddenAt: timestamptz('overridden_at'),
         ...commonTimestamps,
     },
     (t) => [
         uniqueIndex('variants_source_external_id_uq').on(t.source, t.externalId),
         index('variants_product_id_idx').on(t.productId),
         index('variants_sku_idx').on(t.sku),
+        index('variants_created_idx').on(t.createdAt.desc(), t.id.desc()),
+        index('variants_overridden_idx').on(t.overriddenAt).where(sql`${t.overriddenAt} is not null`),
         index('variants_unassigned_idx')
             .on(t.createdAt.desc(), t.id.desc())
             .where(sql`${t.productId} is null`),

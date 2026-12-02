@@ -5,3 +5,5 @@ export { default as GetPublishedProductsByIdsUseCase } from './get-published-pro
 export { default as GetPublishedProductIdsUseCase } from './get-published-product-ids.usecase'
 export { default as ReplaceProductStatsUseCase } from './replace-product-stats.usecase'
 export { default as UpsertProductRatingUseCase } from './upsert-product-rating.usecase'
+export { default as ReserveVariantStockUseCase } from './reserve-variant-stock.usecase'
+export { default as ReleaseVariantStockUseCase } from './release-variant-stock.usecase'

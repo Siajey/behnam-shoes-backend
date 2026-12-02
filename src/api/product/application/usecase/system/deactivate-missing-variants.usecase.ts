@@ -28,7 +28,7 @@ export default class DeactivateMissingVariantsUseCase implements IDeactivateMiss
 
         const present = new Set(command.presentExternalIds)
         const missing = (await this.variants.findActiveBySource(command.source)).filter(
-            (v) => !present.has(v.externalId),
+            (v) => !present.has(v.externalId) && !v.hasManualOverride,
         )
         if (missing.length === 0) return { deactivated: 0, unpublishedProductIds: [] }
 
