@@ -199,6 +199,8 @@ describe('Admin products: create, update, gallery (e2e)', () => {
                     price: 777,
                     stock: 4,
                     isActive: true,
+                    isManual: false,
+                    override: null,
                     attributes: expect.arrayContaining([
                         {name: 'size', value: '43'},
                         {name: 'color', value: 'red'},

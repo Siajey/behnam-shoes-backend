@@ -11,7 +11,7 @@ export interface VariantSearchCriteria {
     assigned?: boolean
     overridden?: boolean
     productId?: string
-    cursor?: { createdAt: Date; id: string } | null
+    nextCursor?: { createdAt: Date; id: string } | null
     limit: number
 }
 

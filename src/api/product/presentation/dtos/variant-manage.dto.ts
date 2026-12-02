@@ -44,6 +44,6 @@ export const ListVariantsQuerySchema = z.object({
   overridden: flag.optional(),
   productId: uuidSchema.optional(),
   pageSize: z.coerce.number(invalid).int(invalid).min(1, invalid).max(100, invalid).default(30),
-  cursor: z.string().trim().min(1, invalid).max(200, invalid).optional(),
+  nextCursor: z.string().trim().min(1, invalid).max(200, invalid).optional(),
 })
 export type ListVariantsQuery = z.infer<typeof ListVariantsQuerySchema>

@@ -14,7 +14,7 @@ export default class ListVariantsUseCase implements IListVariants {
       assigned: command.assigned,
       overridden: command.overridden,
       productId: command.productId,
-      cursor: decodeVariantCursor(command.cursor),
+      nextCursor: decodeVariantCursor(command.nextCursor),
       limit: command.pageSize + 1,
     })
     return toVariantPage(rows, command.pageSize)

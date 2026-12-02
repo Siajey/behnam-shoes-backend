@@ -6,7 +6,7 @@ export function decodeVariantCursor(raw: string | undefined): { createdAt: Date;
   if (!raw) return null
   const [iso, id] = Buffer.from(raw, 'base64url').toString('utf8').split('|')
   const createdAt = new Date(iso ?? '')
-  if (!id || !UUID.test(id) || Number.isNaN(createdAt.getTime())) throw new InvalidVariantFieldError('cursor')
+  if (!id || !UUID.test(id) || Number.isNaN(createdAt.getTime())) throw new InvalidVariantFieldError('nextCursor')
   return { createdAt, id }
 }
 

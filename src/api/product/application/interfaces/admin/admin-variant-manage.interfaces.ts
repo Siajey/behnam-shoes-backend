@@ -27,7 +27,7 @@ export interface ListVariantsCommand {
   assigned?: boolean
   overridden?: boolean
   productId?: string
-  cursor?: string
+  nextCursor?: string
   pageSize: number
 }
 

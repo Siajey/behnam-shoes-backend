@@ -131,10 +131,10 @@ export class VariantRepository implements IVariantRepository {
                     criteria.overridden === false ? isNull(v.overriddenAt) : undefined,
                     criteria.productId ? eq(v.productId, criteria.productId) : undefined,
                     like ? or(ilike(v.sku, like), ilike(v.title, like)) : undefined,
-                    criteria.cursor
+                    criteria.nextCursor
                         ? or(
-                            lt(v.createdAt, criteria.cursor.createdAt),
-                            and(eq(v.createdAt, criteria.cursor.createdAt), lt(v.id, criteria.cursor.id)),
+                            lt(v.createdAt, criteria.nextCursor.createdAt),
+                            and(eq(v.createdAt, criteria.nextCursor.createdAt), lt(v.id, criteria.nextCursor.id)),
                         )
                         : undefined,
                 ),
