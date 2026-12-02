@@ -1,15 +1,16 @@
 import {Inject, Injectable} from '@nestjs/common'
-import {and, eq, inArray, isNull} from 'drizzle-orm'
+import {and, desc, eq, ilike, inArray, isNotNull, isNull, lt, ne, or} from 'drizzle-orm'
 
 import {Database, DrizzleGetItemsQueryBuilder} from '@common/db'
 import {CATALOG_CACHE, DATABASE} from '@common/di'
-import {IVariantRepository, UnassignedVariantsCriteria, Variant} from '@api/product/domain'
+import {IVariantRepository, UnassignedVariantsCriteria, Variant, VariantSearchCriteria} from '@api/product/domain'
 
 import {Executor, hydrateVariants} from './product-hydration'
 import * as schema from '../models'
 import {persistVariant} from "./product-persistence"
 import {CatalogCache} from "../cache";
 
+const escapeLike = (value: string): string => value.replace(/[\\%_]/g, '\\$&')
 
 @Injectable()
 export class VariantRepository implements IVariantRepository {
@@ -101,5 +102,51 @@ export class VariantRepository implements IVariantRepository {
 
     findActiveBySource(source: string): Promise<Variant[]> {
         return this.findMany(and(eq(schema.variants.source, source), eq(schema.variants.isActive, true)))
+    }
+
+    async skuExists(sku: string, excludeId?: string): Promise<boolean> {
+        const [row] = await this.db
+            .select({id: schema.variants.id})
+            .from(schema.variants)
+            .where(and(eq(schema.variants.sku, sku), excludeId ? ne(schema.variants.id, excludeId) : undefined))
+            .limit(1)
+        return !!row
+    }
+
+    async search(criteria: VariantSearchCriteria): Promise<Variant[]> {
+        const term = criteria.q?.trim()
+        const like = term ? `%${escapeLike(term)}%` : null
+        const v = schema.variants
+
+        const rows = await this.db
+            .select()
+            .from(v)
+            .where(
+                and(
+                    criteria.source ? eq(v.source, criteria.source) : undefined,
+                    criteria.isActive !== undefined ? eq(v.isActive, criteria.isActive) : undefined,
+                    criteria.assigned === true ? isNotNull(v.productId) : undefined,
+                    criteria.assigned === false ? isNull(v.productId) : undefined,
+                    criteria.overridden === true ? isNotNull(v.overriddenAt) : undefined,
+                    criteria.overridden === false ? isNull(v.overriddenAt) : undefined,
+                    criteria.productId ? eq(v.productId, criteria.productId) : undefined,
+                    like ? or(ilike(v.sku, like), ilike(v.title, like)) : undefined,
+                    criteria.cursor
+                        ? or(
+                            lt(v.createdAt, criteria.cursor.createdAt),
+                            and(eq(v.createdAt, criteria.cursor.createdAt), lt(v.id, criteria.cursor.id)),
+                        )
+                        : undefined,
+                ),
+            )
+            .orderBy(desc(v.createdAt), desc(v.id))
+            .limit(criteria.limit)
+
+        return hydrateVariants(this.db, rows)
+    }
+
+    async delete(id: string): Promise<void> {
+        await this.db.delete(schema.variants).where(eq(schema.variants.id, id))
+        await this.catalogCache.invalidate()
     }
 }

@@ -29,6 +29,7 @@ export default class UpsertVariantsFromExternalUseCase implements IUpsertVariant
         let created = 0
         let updated = 0
         let unchanged = 0
+        let overridden = 0
 
         for (const [externalId, { externalId: _id, ...snapshot }] of items) {
             try {
@@ -36,6 +37,8 @@ export default class UpsertVariantsFromExternalUseCase implements IUpsertVariant
                 if (!current) {
                     changed.push(Variant.createFromExternal(command.source, externalId, snapshot))
                     created++
+                } else if (current.hasManualOverride) {
+                    overridden++
                 } else if (current.isUpToDate(snapshot)) {
                     unchanged++
                 } else {
@@ -58,6 +61,7 @@ export default class UpsertVariantsFromExternalUseCase implements IUpsertVariant
             created,
             updated,
             unchanged,
+            overridden,
             rejectedExternalIds,
             unpublishedProductIds: unpublished.map((p) => p.id),
         }

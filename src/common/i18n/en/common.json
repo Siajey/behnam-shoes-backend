@@ -66,7 +66,12 @@
   "variant": {
     "unassignedListSuccess": "The unassigned variants retrieved successfully.",
     "attachSuccess": "The variants attached to the product successfully.",
-    "moveSuccess": "The variants moved successfully."
+    "moveSuccess": "The variants moved successfully.",
+    "listSuccess": "The variants retrieved successfully.",
+    "createSuccess": "The variant created successfully.",
+    "editSuccess": "The variant updated successfully.",
+    "releaseOverrideSuccess": "The variant override released successfully.",
+    "deleteSuccess": "The variant deleted successfully."
   },
   "cart": {
     "getSuccess": "The cart retrieved successfully.",

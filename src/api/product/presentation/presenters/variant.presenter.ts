@@ -17,6 +17,10 @@ export class VariantPresenter {
             stock: v.stock,
             isActive: v.isActive,
             attributes: v.attributes,
+            isManual: v.isManual,
+            override: v.manualOverride
+                ? { by: v.manualOverride.by, at: v.manualOverride.at.toISOString() }
+                : null,
             createdAt: v.createdAt.toISOString(),
             updatedAt: v.updatedAt.toISOString(),
         }

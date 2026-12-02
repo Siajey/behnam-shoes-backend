@@ -1,5 +1,5 @@
 import {Inject, Injectable} from '@nestjs/common'
-import {and, asc, eq, gte, inArray, lt, lte, sql, SQL} from 'drizzle-orm'
+import {and, asc, desc, eq, gte, inArray, lt, lte, sql, SQL} from 'drizzle-orm'
 
 import {
     AdminOrderListCriteria,
@@ -153,6 +153,16 @@ export class OrderRepository implements IOrderRepository {
             )
             .limit(1)
         return !!row
+    }
+
+    async findClosedIdsSince(since: Date, limit: number): Promise<string[]> {
+        const rows = await this.db
+            .select({id: schema.orders.id})
+            .from(schema.orders)
+            .where(and(inArray(schema.orders.status, ['cancelled', 'expired']), gte(schema.orders.updatedAt, since)))
+            .orderBy(desc(schema.orders.updatedAt))
+            .limit(limit)
+        return rows.map((r) => r.id)
     }
 
     private async page(

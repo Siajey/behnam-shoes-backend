@@ -94,10 +94,14 @@
   },
   "variant": {
     "alreadyAssigned": "The following variants are already assigned to another product: {variantIds}.",
-    "invalidAttributes": "The product variant attributes are invalid.",
     "notFound": "Product variant not found.",
-    "invalidPrice": "The variant price is invalid.",
-    "invalidStock": "The variant stock quantity is invalid."
+    "invalidPrice": "The variant price must be a valid positive amount.",
+    "invalidStock": "The variant stock must be a valid non-negative integer.",
+    "invalidAttributes": "One or more variants have missing or invalid attributes.",
+    "invalidField": "The variant field '{field}' is invalid.",
+    "skuAlreadyExists": "A variant with SKU '{sku}' already exists.",
+    "notDeletable": "This variant cannot be deleted because it is assigned to a product or is not a standalone manual variant.",
+    "notOverridden": "This variant does not have an active override to release."
   },
   "category": {
     "notFound": "Category not found.",

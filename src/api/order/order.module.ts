@@ -19,6 +19,7 @@ import {
     ORDER_SHIPMENTS,
     ORDER_SHIPPING_DETAILS,
     ORDER_SHIPPING_QUOTES,
+    ORDER_STOCK,
     ORDER_VARIANT_REFS,
     SYNC_SHIPMENT_STATUSES,
 } from '@common/di'
@@ -31,6 +32,7 @@ import {
     OrderRepository,
     OrderSystemUseCaseProviders,
     OrderUserUseCaseProviders,
+    ProductModuleStock,
     ProductVariantRefs,
     ProfileShippingDetails,
     ShippingModuleQuotes,
@@ -40,6 +42,7 @@ import {
 import {AdminOrderController, OrderController} from './presentation'
 import {FilesModule} from "@common/files";
 import {ShippingModule} from "@api/shipping/shipping.module";
+import {ReleaseClosedOrderStockJob} from "@api/order/infrastructure/jobs/release-closed-order-stock.job";
 
 @Module({
     imports: [
@@ -62,7 +65,9 @@ import {ShippingModule} from "@api/shipping/shipping.module";
         {provide: ORDER_SHIPPING_QUOTES, useClass: ShippingModuleQuotes},
         {provide: ORDER_SHIPMENTS, useClass: ShippingModuleShipments},
         {provide: SYNC_SHIPMENT_STATUSES, useClass: SyncShipmentStatusesJob},
+        {provide: ORDER_STOCK, useClass: ProductModuleStock},
         SyncShipmentStatusesJob,
+        ReleaseClosedOrderStockJob,
         ...OrderUserUseCaseProviders,
         ...OrderAdminUseCaseProviders,
         ...OrderSystemUseCaseProviders,
