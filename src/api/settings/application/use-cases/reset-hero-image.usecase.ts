@@ -2,9 +2,8 @@ import {
     DEFAULT_SETTINGS, HeroSetting, heroImageKeys, ISettingRepository,
 } from '@api/settings/domain'
 import { ILogger } from '@common/logger'
-import { IFileStorage } from '@common/storage'
+import {discardFile, IFileStorage} from '@common/storage'
 
-import { discardFile } from '../helpers'
 import { IResetHero } from '../interfaces'
 
 export default class ResetHeroUseCase implements IResetHero {

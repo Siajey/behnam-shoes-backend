@@ -81,3 +81,6 @@ export function normalizeAttributes(attrs: VariantAttribute[]): VariantAttribute
 
     return [...byName].map(([name, value]) => ({name, value}))
 }
+
+export const isSafeHref = (href: string): boolean =>
+    (href.startsWith('/') && !href.startsWith('//')) || /^https?:\/\/\S+$/i.test(href)
