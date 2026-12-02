@@ -6,11 +6,10 @@ export interface PostPage {
   nextCursor: string | null
 }
 
-// ---- readers ----
 export interface ListPublishedPostsCommand {
   tag?: string
   q?: string
-  cursor?: string
+  nextCursor?: string
   pageSize: number
 }
 
@@ -27,7 +26,6 @@ export interface IListBlogSitemap {
   execute(): Promise<{ slug: string; updatedAt: Date }[]>
 }
 
-// ---- admin ----
 export interface CreateBlogPostCommand {
   title: string
   slug?: string
@@ -55,7 +53,7 @@ export interface AdminListBlogPostsCommand {
   status?: BlogPostStatus
   tag?: string
   q?: string
-  cursor?: string
+  nextCursor?: string
   pageSize: number
 }
 

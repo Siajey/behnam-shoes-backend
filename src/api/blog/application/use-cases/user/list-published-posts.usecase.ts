@@ -1,5 +1,5 @@
 import { IBlogPostRepository, InvalidBlogPostError } from '@api/blog/domain'
-import { decodeKeysetCursor, encodeKeysetCursor } from '@common/pagination'
+import { decodeKeysetCursor, encodeKeysetCursor } from '@common/util'
 
 import { IListPublishedPosts, ListPublishedPostsCommand, PostPage } from '../../interfaces'
 
@@ -7,14 +7,14 @@ export default class ListPublishedPostsUseCase implements IListPublishedPosts {
   constructor(private readonly posts: IBlogPostRepository) {}
 
   async execute(command: ListPublishedPostsCommand): Promise<PostPage> {
-    const cursor = command.cursor ? decodeKeysetCursor(command.cursor) : null
-    if (command.cursor && !cursor) throw new InvalidBlogPostError('cursor')
+    const nextCursor = command.nextCursor ? decodeKeysetCursor(command.nextCursor) : null
+    if (command.nextCursor && !nextCursor) throw new InvalidBlogPostError('nextCursor')
 
     const rows = await this.posts.listPublished({
       now: new Date(),
       tag: command.tag,
       q: command.q,
-      cursor,
+      nextCursor: nextCursor,
       limit: command.pageSize + 1,
     })
 

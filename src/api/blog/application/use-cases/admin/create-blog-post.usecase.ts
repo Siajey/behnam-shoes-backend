@@ -1,12 +1,12 @@
 import {
-  BLOG_IMAGE_UPLOAD_POLICY,
-} from '../../constants'
-import {
-  BlogPost, BlogSlugTakenError, IBlogPostRepository, InvalidBlogPostError, isValidSlug, MAX_CONTENT_LENGTH, slugify,
+    BlogPost, BlogSlugTakenError, IBlogPostRepository, InvalidBlogPostError, isValidSlug, MAX_CONTENT_LENGTH, slugify,
 } from '@api/blog/domain'
 import { ILogger } from '@common/logger'
 import { IFileStorage } from '@common/storage'
 
+import {
+  BLOG_IMAGE_UPLOAD_POLICY,
+} from '../../constants'
 import { uniqueSlug } from '../../helpers'
 import { CreateBlogPostCommand, ICreateBlogPost } from '../../interfaces'
 import { IContentRenderer } from '../../ports'

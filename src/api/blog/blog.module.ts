@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
+
 import { AuthModule } from '@api/auth'
-import { FilesModule } from '@api/files'
+import { FilesModule } from '@common/files'
 import { SessionModule } from '@api/session'
 import { ConfigProvider } from '@common/configuration'
 import { DatabaseModule } from '@common/db'
@@ -19,7 +20,6 @@ import { AdminBlogController, BlogController } from './presentation'
     {
       provide: BLOG_CONTENT_RENDERER,
       inject: [CONFIG_PROVIDER],
-      // images are accepted only from our own storage address
       useFactory: (config: ConfigProvider) => new MarkdownItContentRenderer(config.get('STORAGE_PUBLIC_BASE_URL')),
     },
     ...BlogUseCaseProviders,

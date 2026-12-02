@@ -1,7 +1,7 @@
 export interface RenderedContent {
-  html: string // sanitized, safe to show as it is
+  html: string
   plainText: string
-  imageKeys: string[] // storage keys of the images from our own storage, to clean up on delete
+  imageKeys: string[]
 }
 
 export interface IContentRenderer {

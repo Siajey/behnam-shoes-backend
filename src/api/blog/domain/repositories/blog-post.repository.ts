@@ -24,7 +24,7 @@ export interface PublishedPostQuery {
   now: Date
   tag?: string
   q?: string
-  cursor?: BlogCursor | null
+  nextCursor?: BlogCursor | null
   limit: number
 }
 
@@ -32,7 +32,7 @@ export interface AdminPostQuery {
   status?: BlogPostStatus
   tag?: string
   q?: string
-  cursor?: BlogCursor | null
+  nextCursor?: BlogCursor | null
   limit: number
 }
 

@@ -92,10 +92,10 @@ export class BlogPostRepository implements IBlogPostRepository {
           eq(p.status, 'published'),
           lte(p.publishedAt, query.now),
           this.filters(query.tag, query.q),
-          query.cursor
+          query.nextCursor
             ? or(
-                lt(p.publishedAt, query.cursor.at),
-                and(eq(p.publishedAt, query.cursor.at), lt(p.id, query.cursor.id)),
+                lt(p.publishedAt, query.nextCursor.at),
+                and(eq(p.publishedAt, query.nextCursor.at), lt(p.id, query.nextCursor.id)),
               )
             : undefined,
         ),
@@ -112,10 +112,10 @@ export class BlogPostRepository implements IBlogPostRepository {
         and(
           query.status ? eq(p.status, query.status) : undefined,
           this.filters(query.tag, query.q),
-          query.cursor
+          query.nextCursor
             ? or(
-                lt(p.updatedAt, query.cursor.at),
-                and(eq(p.updatedAt, query.cursor.at), lt(p.id, query.cursor.id)),
+                lt(p.updatedAt, query.nextCursor.at),
+                and(eq(p.updatedAt, query.nextCursor.at), lt(p.id, query.nextCursor.id)),
               )
             : undefined,
         ),
