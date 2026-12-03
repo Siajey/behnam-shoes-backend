@@ -161,5 +161,20 @@
     "viewSuccess": "The story marked as viewed successfully.",
     "likeSuccess": "The story liked successfully.",
     "unlikeSuccess": "The story unliked successfully."
+  },
+  "blog": {
+    "adminListSuccess": "The blog posts retrieved successfully.",
+    "adminGetSuccess": "The blog post retrieved successfully.",
+    "createSuccess": "The blog post created successfully.",
+    "editSuccess": "The blog post updated successfully.",
+    "publishSuccess": "The blog post published successfully.",
+    "unpublishSuccess": "The blog post unpublished successfully.",
+    "deleteSuccess": "The blog post deleted successfully.",
+    "previewSuccess": "The blog content preview generated successfully.",
+    "uploadUrlSuccess": "The blog image upload URL generated successfully.",
+    "listSuccess": "The blog posts retrieved successfully.",
+    "getSuccess": "The blog post retrieved successfully.",
+    "tagsSuccess": "The blog tags retrieved successfully.",
+    "sitemapSuccess": "The blog sitemap retrieved successfully."
   }
 }

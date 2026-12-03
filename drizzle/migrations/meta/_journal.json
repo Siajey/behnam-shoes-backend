@@ -127,6 +127,13 @@
       "when": 1796223398695,
       "tag": "0017_motionless_zaran",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796294251565,
+      "tag": "0018_glorious_jackal",
+      "breakpoints": true
     }
   ]
 }

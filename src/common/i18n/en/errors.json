@@ -191,5 +191,11 @@
   "story": {
     "notFound": "The story not found.",
     "invalid": "Invalid story: {reason}."
+  },
+  "blog": {
+    "notFound": "The blog post not found.",
+    "slugTaken": "The slug \"{slug}\" is already in use.",
+    "invalid": "Invalid blog post: {reason}.",
+    "notPublishable": "This blog post cannot be published."
   }
 }
