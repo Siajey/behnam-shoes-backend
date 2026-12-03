@@ -1,21 +1,17 @@
 import {Test, TestingModule} from '@nestjs/testing'
-import {
-    FastifyAdapter,
-    NestFastifyApplication,
-} from '@nestjs/platform-fastify'
+import {FastifyAdapter, NestFastifyApplication,} from '@nestjs/platform-fastify'
 import fastifySecureSession from '@fastify/secure-session'
 import multipart from '@fastify/multipart'
 
 import {ApiResponseInterceptor} from '@common/api'
 import {GlobalExceptionFilter} from '@common/errors'
-import {
-    applyCors,
-    applyHelmet,
-} from '@common/security'
+import {applyCors, applyHelmet,} from '@common/security'
 import {IUserRepository} from '@api/users/domain'
 import {UserRepository} from '@api/users/infrastructure'
 import {
-    CACHE_SERVICE, CIRCUIT_BREAKER_FACTORY,
+    BLOG_CONTENT_RENDERER,
+    CACHE_SERVICE,
+    CIRCUIT_BREAKER_FACTORY,
     CONFIG_PROVIDER,
     FILE_STORAGE,
     PAYMENT_GATEWAYS,
@@ -28,11 +24,12 @@ import {NestConfigProvider} from '@common/configuration'
 import {IranPostCarrier, RateTableCarrier, TipaxCarrier} from "@api/shipping/infrastructure";
 
 import {AppModule} from "../../../src/app.module";
-import {fakeFileStorage} from "../util/fake-file-storage";
+import {FAKE_CDN, fakeFileStorage} from "../util/fake-file-storage";
 import {fakePaymentGateway} from "../util/fake-payment-gateway";
 import {fakeShippingCarrier, fakeTipax} from "../util/fake-shipping-carrier";
 import {NoopCache} from "@common/cache";
 import {PassThroughCircuitBreakerFactory} from "@common/resilience";
+import {MarkdownItContentRenderer} from "@api/blog/infrastructure";
 
 export type TestContext = {
     app: NestFastifyApplication
@@ -60,6 +57,7 @@ export const testContextE2e = async (): Promise<TestContext> => {
         .useValue({getOrLoad: (_key: string, loader: () => Promise<unknown>) => loader()})
         .overrideProvider(CACHE_SERVICE).useClass(NoopCache)
         .overrideProvider(CIRCUIT_BREAKER_FACTORY).useClass(PassThroughCircuitBreakerFactory)
+        .overrideProvider(BLOG_CONTENT_RENDERER).useValue(new MarkdownItContentRenderer(FAKE_CDN))
         .compile()
 
 

@@ -15,7 +15,7 @@ const keywords = z.array(requiredText(40)).max(15, invalid)
 
 const pagination = {
   pageSize: z.coerce.number(invalid).int(invalid).min(1, invalid).max(50, invalid).default(12),
-  cursor: z.string().trim().min(1, invalid).max(200, invalid).optional(),
+  nextCursor: z.string().trim().min(1, invalid).max(200, invalid).optional(),
   tag: z.string().trim().min(1, invalid).max(30, invalid).optional(),
   q: z.string().trim().min(1, invalid).max(100, invalid).optional(),
 }
