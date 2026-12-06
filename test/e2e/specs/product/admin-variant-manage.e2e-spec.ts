@@ -507,6 +507,173 @@ describe('Admin variants: manual variants and emergency edits (e2e)', () => {
         })
     })
 
+    describe('PATCH /admin/variants/:id with productId (attach)', () => {
+        const attach = (variantId: string, productId: string, extra: Record<string, unknown> = {}) => editVariant(admin, variantId, {productId, ...extra})
+        const variantsOf = async (productId: string) => ((await getAdminProduct(admin, productId)).variants as any[]).map((v) => v.id)
+        const syncedVariant = async (stock = 5) => {
+            const seeded = await seedVariants(ctx.app, [{price: 1000, stock}])
+            return {seeded, id: (await variantBySku(admin, seeded.items[0].sku)).id as string}
+        }
+
+        it('attaches an unassigned manual variant, and the product shows it', async () => {
+            const [variant, product] = [await createManualVariant(admin), await createProduct(admin)]
+
+            const res = await attach(variant.id, product.id)
+
+            expectOk(res, 200, 'VARIANT_EDIT_SUCCESS')
+            expect(res.json().data.variant).toMatchObject({id: variant.id, productId: product.id, isManual: true, override: null})
+            expect(res.json().data.unpublishedProductIds).toEqual([])
+            expect(await variantsOf(product.id)).toEqual([variant.id])
+        })
+
+        it('attaches an unassigned synced variant without holding it, so the sync still updates it', async () => {
+            const {seeded, id} = await syncedVariant()
+            const product = await createProduct(admin)
+
+            const res = await attach(id, product.id)
+
+            expect(res.json().data.variant).toMatchObject({productId: product.id, isManual: false, override: null})
+            const sync = await upsertUseCase(ctx.app).execute({source: seeded.source, items: [{...seeded.items[0], price: 777}]})
+            expect(sync).toMatchObject({updated: 1, overridden: 0})
+            expect((await variantBySku(admin, seeded.items[0].sku)).price).toBe(777)
+        })
+
+        it('holds a synced variant only when its data changes in the same request', async () => {
+            const {id} = await syncedVariant()
+            const product = await createProduct(admin)
+
+            const res = await attach(id, product.id, {price: 5555})
+
+            expect(res.json().data.variant).toMatchObject({productId: product.id, price: 5555, override: {by: adminSession.userId, at: expect.any(String)}})
+        })
+
+        it('validates the attributes as they will be saved: fixing them and attaching in one request works', async () => {
+            const [variant, product] = [await createManualVariant(admin, {attributes: [{name: 'size', value: '99'}, {name: 'color', value: 'black'}]}), await createProduct(admin)]
+
+            expectError(await attach(variant.id, product.id), 400, 'VARIANT_INVALID_ATTRIBUTES')
+            const fixed = await attach(variant.id, product.id, {attributes: [{name: 'size', value: '42'}, {name: 'color', value: 'black'}]})
+
+            expect(fixed.statusCode).toBe(200)
+            expect(fixed.json().data.variant.productId).toBe(product.id)
+        })
+
+        it('rejects a variant that breaks the product rules, leaving it unassigned and unchanged', async () => {
+            const [variant, product] = [await createManualVariant(admin, {price: 1000, attributes: [{name: 'size', value: '99'}, {name: 'color', value: 'black'}]}), await createProduct(admin)]
+
+            expectError(await attach(variant.id, product.id, {price: 9999}), 400, 'VARIANT_INVALID_ATTRIBUTES')
+
+            expect(await variantBySku(admin, variant.sku)).toMatchObject({productId: null, price: 1000})
+            expect(await variantsOf(product.id)).toEqual([])
+        })
+
+        it('also checks the product rules when the variant is attached to a published product', async () => {
+            const category = await createCategory(admin)
+            const live = await createPublishedProduct(ctx.app, admin, {categoryId: category.id, variants: [{size: '40'}]})
+            const bad = await createManualVariant(admin, {attributes: [{name: 'size', value: '99'}, {name: 'color', value: 'black'}]})
+            const good = await createManualVariant(admin, {price: 4200, attributes: [{name: 'size', value: '43'}, {name: 'color', value: 'red'}]})
+
+            expectError(await attach(bad.id, live.id), 400, 'VARIANT_INVALID_ATTRIBUTES')
+            expect((await attach(good.id, live.id)).statusCode).toBe(200)
+
+            const detail = (await anonymous.get(`/products/${live.id}`)).json().data
+            expect(detail.variants.some((v: any) => v.id === good.id && v.price === 4200)).toBe(true)
+            expect(detail.variants.some((v: any) => v.id === bad.id)).toBe(false)
+            expect((await getAdminProduct(admin, live.id)).status).toBe('published')
+        })
+
+        it('keeps a published product published when an inactive variant is attached (readers do not see it)', async () => {
+            const live = await createPublishedProduct(ctx.app, admin, {variants: [{size: '40'}]})
+            const inactive = await createManualVariant(admin, {isActive: false, attributes: [{name: 'size', value: '41'}, {name: 'color', value: 'red'}]})
+
+            const res = await attach(inactive.id, live.id)
+
+            expect(res.json().data.unpublishedProductIds).toEqual([])
+            expect((await anonymous.get(`/products/${live.id}`)).json().data.variants.some((v: any) => v.id === inactive.id)).toBe(false)
+        })
+
+        it('does nothing for the product the variant is already on', async () => {
+            const product = await createProduct(admin)
+            const variant = await createManualVariant(admin, {productId: product.id})
+            const {id} = await syncedVariant()
+            await attach(id, product.id)
+
+            for (const variantId of [variant.id, id]) {
+                const res = await attach(variantId, product.id)
+
+                expect(res.statusCode).toBe(200)
+                expect(res.json().data.variant).toMatchObject({productId: product.id, override: null})
+            }
+            expect((await variantsOf(product.id)).sort()).toEqual([variant.id, id].sort())
+        })
+
+        it('refuses a variant that is on another product (use Move), leaving everything unchanged', async () => {
+            const [first, second] = [await createProduct(admin), await createProduct(admin)]
+            const variant = await createManualVariant(admin, {price: 1000, productId: first.id})
+
+            expectError(await attach(variant.id, second.id), 409, 'VARIANT_ALREADY_ASSIGNED')
+            expectError(await attach(variant.id, second.id, {price: 9999}), 409, 'VARIANT_ALREADY_ASSIGNED')
+
+            expect(await variantsOf(first.id)).toEqual([variant.id])
+            expect(await variantsOf(second.id)).toEqual([])
+            expect(await variantBySku(admin, variant.sku)).toMatchObject({price: 1000, productId: first.id})
+        })
+
+        it('leaves the Move endpoint working for an attached variant', async () => {
+            const [first, second] = [await createProduct(admin), await createProduct(admin)]
+            const variant = await createManualVariant(admin)
+            await attach(variant.id, first.id)
+
+            const res = await admin.post(`/admin/products/${second.id}/variants/move`, {variantIds: [variant.id]})
+
+            expect(res.statusCode).toBe(200)
+            expect(await variantsOf(second.id)).toEqual([variant.id])
+            expect(await variantsOf(first.id)).toEqual([])
+        })
+
+        it('answers 404 for an unknown product and 409 for an archived one, leaving the variant unassigned', async () => {
+            const variant = await createManualVariant(admin)
+            const archived = await createProduct(admin)
+            await archiveProduct(admin, archived.id)
+
+            expectError(await attach(variant.id, randomId()), 404, 'PRODUCT_NOT_FOUND')
+            expectError(await attach(variant.id, archived.id), 409, 'PRODUCT_ARCHIVED')
+
+            expect(await variantBySku(admin, variant.sku)).toMatchObject({productId: null})
+        })
+
+        it.each([
+            ['a malformed productId', {productId: 'nope'}],
+            ['a null productId', {productId: null}],
+            ['a numeric productId', {productId: 12}],
+        ])('rejects %s', async (_label, body) => {
+            const variant = await createManualVariant(admin)
+
+            expectValidationError(await editVariant(admin, variant.id, body))
+        })
+
+        it('can attach a variant by productId alone (the body is not empty)', async () => {
+            const [variant, product] = [await createManualVariant(admin), await createProduct(admin)]
+
+            expect((await editVariant(admin, variant.id, {productId: product.id})).statusCode).toBe(200)
+        })
+
+        it('still answers 404 for an unknown variant', async () => {
+            const product = await createProduct(admin)
+
+            expectError(await attach(randomId(), product.id), 404, 'VARIANT_NOT_FOUND')
+        })
+
+        it('does not count as an edit of the variant data: the list shows no hold for an attached synced variant', async () => {
+            const {seeded, id} = await syncedVariant()
+            const product = await createProduct(admin)
+            await attach(id, product.id)
+
+            const held = (await admin.get(`/admin/variants${qs({overridden: 'true', source: seeded.source})}`)).json().data.items
+
+            expect(held).toEqual([])
+        })
+    })
+
     describe('the sync and held variants', () => {
         const syncItem = (seeded: Awaited<ReturnType<typeof seedVariants>>, i: number, over: Record<string, unknown> = {}) => ({...seeded.items[i], ...over})
 

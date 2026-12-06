@@ -21,13 +21,11 @@ export async function persistProduct(tx: Tx, product: Product): Promise<void> {
     if (images.length) await tx.insert(schema.productImages).values(images)
 
     if (shoe) {
+        const {productId: _productId, ...details} = shoe
         await tx
             .insert(schema.shoeProductDetails)
             .values(shoe)
-            .onConflictDoUpdate({
-                target: schema.shoeProductDetails.productId,
-                set: {gender: shoe.gender, material: shoe.material},
-            })
+            .onConflictDoUpdate({target: schema.shoeProductDetails.productId, set: details})
     }
 }
 

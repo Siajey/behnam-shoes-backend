@@ -3,19 +3,17 @@ import {
     Product,
 } from '../entities'
 import {
-    ShoeGender,
+    NewShoeDetails,
     ShoeProduct
 } from '../child-entities'
 
 export type NewProductData = CreateProductInput & {
     type: 'shoe'
-    gender: ShoeGender
-    material?: string | null
-}
+} & NewShoeDetails
 
 export function createProduct(data: NewProductData): Product {
     switch (data.type) {
         case 'shoe':
-            return ShoeProduct.create({...data, material: data.material ?? null})
+            return ShoeProduct.create(data)
     }
 }

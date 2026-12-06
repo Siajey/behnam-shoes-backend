@@ -1,22 +1,36 @@
-import { Product, ProductImage, ProductWithVariants, ShoeProduct } from '@api/product/domain'
-import { UploadTarget } from '@common/storage'
-import { ProductMeta, ProductWithMeta } from '@api/product/domain'
+import {
+    Product,
+    ProductImage,
+    ProductMeta,
+    ProductWithMeta,
+    ProductWithVariants,
+    ShoeProduct
+} from '@api/product/domain'
+import {UploadTarget} from '@common/storage'
 
-import { VariantPresenter } from './variant.presenter'
-import { AttributePresenter } from "./attribute.presenter"
+import {VariantPresenter} from './variant.presenter'
+import {AttributePresenter} from "./attribute.presenter"
 
 export type UrlOf = (fileKey: string) => string
-const metaOf = (m: ProductMeta) => ({ tags: m.tags, pricing: m.pricing,rating: m.rating })
+const metaOf = (m: ProductMeta) => ({tags: m.tags, pricing: m.pricing, rating: m.rating})
 
 const typeDetails = (p: Product) =>
-    p instanceof ShoeProduct ? { gender: p.gender, material: p.material } : null
+    p instanceof ShoeProduct ? {
+        gender: p.gender,
+        upperMaterial: p.upperMaterial,
+        soleMaterial: p.soleMaterial,
+        usage: p.usage,
+        countryOfOrigin: p.countryOfOrigin,
+        closureType: p.closureType,
+        weightGrams: p.weightGrams,
+    } : null
 
 const publicImage = (i: ProductImage | null, urlOf: UrlOf) =>
-    i ? { fileKey: i.fileKey, url: urlOf(i.fileKey), altText: i.altText } : null
+    i ? {fileKey: i.fileKey, url: urlOf(i.fileKey), altText: i.altText} : null
 
 export class ProductPresenter {
     static publicListItem(item: ProductWithMeta, urlOf: UrlOf) {
-        const { view, meta } = item
+        const {view, meta} = item
         const p = view.product
         return {
             id: p.id,
@@ -45,6 +59,7 @@ export class ProductPresenter {
             attributes: item.attributes.map(AttributePresenter.resolved), // visible ones only
         }
     }
+
     static adminProduct(p: Product, urlOf: UrlOf) {
         return {
             id: p.id,

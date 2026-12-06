@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm'
 import {
     boolean,
+    check,
     index, integer, pgEnum, pgTable, smallint, uniqueIndex, uuid, varchar,
 } from 'drizzle-orm/pg-core'
 
@@ -71,10 +72,19 @@ export const productImages = pgTable(
     (t) => [uniqueIndex('product_images_product_position_uq').on(t.productId, t.position)],
 )
 
-export const shoeProductDetails = pgTable('shoe_product_details', {
-    productId: uuid('product_id')
-        .primaryKey()
-        .references(() => products.id, { onDelete: 'cascade' }),
-    gender: shoeGenderEnum('gender').notNull(),
-    material: varchar('material', { length: 100 }),
-})
+export const shoeProductDetails = pgTable(
+    'shoe_product_details',
+    {
+        productId: uuid('product_id')
+            .primaryKey()
+            .references(() => products.id, { onDelete: 'cascade' }),
+        gender: shoeGenderEnum('gender').notNull(),
+        upperMaterial: varchar('upper_material', { length: 100 }), // was `material`
+        soleMaterial: varchar('sole_material', { length: 100 }),
+        usage: varchar('usage', { length: 100 }),
+        countryOfOrigin: varchar('country_of_origin', { length: 60 }),
+        closureType: varchar('closure_type', { length: 60 }),
+        weightGrams: integer('weight_grams'),
+    },
+    (t) => [check('shoe_weight_range', sql`${t.weightGrams} is null or ${t.weightGrams} between 1 and 10000`)],
+)

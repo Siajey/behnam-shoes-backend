@@ -24,7 +24,7 @@ import {
     createPublishedProduct,
     getAdminProduct,
     seedVariants,
-    shoeBody,
+    shoeBody, shoeDetails,
     upsertUseCase,
 } from './product-test.util'
 
@@ -605,7 +605,7 @@ describe('Admin variants (e2e)', () => {
             })
             const body = {
                 variantIds: [source.variants[1].id, source.variants[2].id],
-                newProduct: newShoe({gender: 'women', material: 'mesh'}),
+                newProduct: newShoe({gender: 'women', upperMaterial: 'mesh'}),
             }
 
             const res = await admin.post(`/admin/products/${source.id}/split`, body)
@@ -620,7 +620,7 @@ describe('Admin variants (e2e)', () => {
                 categoryId: category.id,
                 brandId: brand.id,
                 images: [],
-                details: {gender: 'women', material: 'mesh'},
+                details: shoeDetails('women',{ upperMaterial: 'mesh'})
             })
             expect(variantIdsOf(created)).toEqual(sorted([source.variants[1].id, source.variants[2].id]))
             created.variants.forEach((v: any) => expect(v.productId).toBe(created.id))

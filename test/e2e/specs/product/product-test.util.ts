@@ -50,7 +50,7 @@ export const stockOf = async (admin: Api, productId: string, variantId: string) 
 /** A published product whose variants are all manual (one variant per entry of `specs`). */
 export const createPublishedManualProduct = async (
     admin: Api,
-    specs: {stock: number; price?: number}[] = [{stock: 10}],
+    specs: { stock: number; price?: number }[] = [{stock: 10}],
     options: Record<string, unknown> = {},
 ) => {
     const category = await createCategory(admin)
@@ -68,7 +68,14 @@ export const createPublishedManualProduct = async (
     }
     await setGallery(admin, product.id, 1)
     await publishProduct(admin, product.id)
-    return {id: product.id as string, slug: product.slug as string, name: product.name as string, variants, variantIds: variants.map((v) => v.id as string), skus: variants.map((v) => v.sku as string)}
+    return {
+        id: product.id as string,
+        slug: product.slug as string,
+        name: product.name as string,
+        variants,
+        variantIds: variants.map((v) => v.id as string),
+        skus: variants.map((v) => v.sku as string)
+    }
 }
 
 /** Maps an `options` array to {name: sortedValues} so assertions do not depend on DB ordering. */
@@ -212,7 +219,8 @@ export interface PublishedProductOptions {
     categoryId?: string
     brandId?: string | null
     gender?: 'men' | 'women' | 'unisex' | 'kids'
-    material?: string | null
+    upperMaterial?: string | null
+    shoeDetails?: Record<string, unknown>
     description?: string
     variants?: VariantSeed[]
     images?: number
@@ -232,7 +240,8 @@ export const createPublishedProduct = async (
         ...(options.slug ? {slug: options.slug} : {}),
         ...(options.description ? {description: options.description} : {}),
         ...(options.gender ? {gender: options.gender} : {}),
-        ...(options.material !== undefined ? {material: options.material} : {}),
+        ...(options.upperMaterial !== undefined ? {upperMaterial: options.upperMaterial} : {}),
+        ...(options.shoeDetails ?? {}),
         categoryId,
         brandId: options.brandId ?? null,
         variantIds: variants.map((v) => v.id),
@@ -324,7 +333,7 @@ export const stubUploaded = (...keys: string[]) =>
 /** Requests an upload URL, simulates the browser PUT, returns the upload target. */
 export const uploadProductImage = async (
     admin: Api,
-    options: {contentType?: string; sizeBytes?: number} = {},
+    options: { contentType?: string; sizeBytes?: number } = {},
 ) => {
     const contentType = options.contentType ?? 'image/png'
     const sizeBytes = options.sizeBytes ?? 2048
@@ -365,7 +374,7 @@ export const createAttribute = async (admin: Api, overrides: Record<string, unkn
     return res.json().data
 }
 
-export const setAttributes = (admin: Api, productId: string, values: {key: string; value: unknown}[]) =>
+export const setAttributes = (admin: Api, productId: string, values: { key: string; value: unknown }[]) =>
     admin.put(`/admin/products/${productId}/attributes`, {values})
 
 /** Requests an upload URL for a brand (cover/logo) or category image and simulates the browser PUT. */
@@ -377,10 +386,15 @@ export const uploadTaxonomyImage = async (
     const payload = {contentType: 'image/png', sizeBytes: 1000, ...body}
     const res = await admin.post(`/admin/${resource}/images/upload-url`, payload)
     expect(res.statusCode).toBe(201)
-    const target = res.json().data as {key: string; publicUrl: string; headers: Record<string, string>}
+    const target = res.json().data as { key: string; publicUrl: string; headers: Record<string, string> }
     fakeFileStorage.simulateUpload(target.key, {
         sizeBytes: payload.sizeBytes as number,
         contentType: payload.contentType as string,
     })
     return target
 }
+export const SHOE_EXTRAS_NONE = {
+    upperMaterial: null, soleMaterial: null, usage: null, countryOfOrigin: null, closureType: null, weightGrams: null,
+}
+/** The `details` object of a shoe in every response: gender plus the six optional fields (all null by default). */
+export const shoeDetails = (gender: string, extras: Record<string, unknown> = {}) => ({gender, ...SHOE_EXTRAS_NONE, ...extras})

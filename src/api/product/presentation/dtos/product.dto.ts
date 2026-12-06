@@ -13,6 +13,15 @@ const descriptionSchema = z
     .max(5000, {error: 'errors.validation.maxLengthString'})
     .overwrite(normalizePersianLetters)
 
+const shoeDetailFields = {
+    upperMaterial: requiredText(100).nullish(),
+    soleMaterial: requiredText(100).nullish(),
+    usage: requiredText(100).nullish(),
+    countryOfOrigin: requiredText(60).nullish(),
+    closureType: requiredText(60).nullish(),
+    weightGrams: z.number(invalid).int(invalid).min(1, invalid).max(10_000, invalid).nullish(),
+}
+
 const newShoeSchema = z.object({
     type: z.literal('shoe', invalid),
     name: requiredText(200),
@@ -21,7 +30,7 @@ const newShoeSchema = z.object({
     categoryId: uuidSchema.nullish(),
     brandId: uuidSchema.nullish(),
     gender: z.enum(SHOE_GENDERS, invalid),
-    material: requiredText(100).nullish(),
+    ...shoeDetailFields,
 })
 
 export const NewProductSchema = z.discriminatedUnion('type', [newShoeSchema])
@@ -38,12 +47,7 @@ export const UpdateProductSchema = z
         description: descriptionSchema.optional(),
         categoryId: uuidSchema.nullable().optional(),
         brandId: uuidSchema.nullable().optional(),
-        shoe: z
-            .object({
-                gender: z.enum(SHOE_GENDERS, invalid).optional(),
-                material: requiredText(100).nullable().optional(),
-            })
-            .optional(),
+        shoe: z.object({ gender: z.enum(SHOE_GENDERS, invalid).optional(), ...shoeDetailFields }).optional(),
     })
     .refine(isNonEmptyBody, {error: 'errors.validation.requiredRequestBody'}) satisfies z.ZodType<Omit<UpdateProductCommand, 'id'>>
 export type UpdateProductBody = z.infer<typeof UpdateProductSchema>
