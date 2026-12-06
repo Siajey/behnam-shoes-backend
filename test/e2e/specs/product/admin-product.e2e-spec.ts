@@ -28,7 +28,8 @@ import {
     optionMap,
     seedVariants,
     setGallery,
-    shoeBody, stubUploaded,
+    shoeBody,
+    stubUploaded,
 } from './product-test.util'
 import {cdnUrl} from "../../util/fake-file-storage";
 
@@ -43,7 +44,7 @@ describe('Admin products: create, update, gallery (e2e)', () => {
 
     describe('POST /admin/products', () => {
         it('creates a draft shoe product with empty relations', async () => {
-            const body = shoeBody({material: 'leather'})
+            const body = shoeBody({upperMaterial: 'leather'})
 
             const res = await admin.post('/admin/products', body)
 
@@ -58,7 +59,15 @@ describe('Admin products: create, update, gallery (e2e)', () => {
                 categoryId: null,
                 brandId: null,
                 images: [],
-                details: {gender: 'unisex', material: 'leather'},
+                details: {
+                    gender: 'unisex',
+                    upperMaterial: 'leather',
+                    soleMaterial: null,
+                    usage: null,
+                    countryOfOrigin: null,
+                    closureType: null,
+                    weightGrams: null,
+                },
                 publishedAt: null,
                 createdAt: expect.any(String),
                 updatedAt: expect.any(String),
@@ -90,12 +99,12 @@ describe('Admin products: create, update, gallery (e2e)', () => {
             expect(res.json().data.details.gender).toBe(gender)
         })
 
-        it('treats material as optional/nullable', async () => {
+        it('treats upperMaterial as optional/nullable', async () => {
             const omitted = await admin.post('/admin/products', shoeBody())
-            const nulled = await admin.post('/admin/products', shoeBody({material: null}))
+            const nulled = await admin.post('/admin/products', shoeBody({upperMaterial: null}))
 
-            expect(omitted.json().data.details.material).toBeNull()
-            expect(nulled.json().data.details.material).toBeNull()
+            expect(omitted.json().data.details.upperMaterial).toBeNull()
+            expect(nulled.json().data.details.upperMaterial).toBeNull()
         })
 
         it('trims the name, lowercases the slug and normalises Persian letters', async () => {
@@ -127,8 +136,8 @@ describe('Admin products: create, update, gallery (e2e)', () => {
             ['description not a string', () => shoeBody({description: 12})],
             ['missing gender', () => omit(shoeBody(), 'gender')],
             ['unknown gender', () => shoeBody({gender: 'alien'})],
-            ['empty material', () => shoeBody({material: ''})],
-            ['material over 100 chars', () => shoeBody({material: 'm'.repeat(101)})],
+            ['empty upperMaterial', () => shoeBody({upperMaterial: ''})],
+            ['upperMaterial over 100 chars', () => shoeBody({upperMaterial: 'm'.repeat(101)})],
             ['malformed categoryId', () => shoeBody({categoryId: 'nope'})],
             ['malformed brandId', () => shoeBody({brandId: 'nope'})],
             ['variantIds not an array', () => shoeBody({variantIds: 'abc'})],
@@ -387,18 +396,42 @@ describe('Admin products: create, update, gallery (e2e)', () => {
         })
 
         it('updates the shoe details independently', async () => {
-            const product = await createProduct(admin, {gender: 'men', material: 'leather'})
+            const product = await createProduct(admin, {gender: 'men', upperMaterial: 'leather'})
 
             const genderOnly = await admin.patch(`/admin/products/${product.id}`, {shoe: {gender: 'women'}})
-            expect(genderOnly.json().data.details).toEqual({gender: 'women', material: 'leather'})
+            expect(genderOnly.json().data.details).toEqual({
+                gender: 'women',
+                upperMaterial: 'leather',
+                soleMaterial: null,
+                usage: null,
+                countryOfOrigin: null,
+                closureType: null,
+                weightGrams: null,
+            })
 
-            const materialCleared = await admin.patch(`/admin/products/${product.id}`, {shoe: {material: null}})
-            expect(materialCleared.json().data.details).toEqual({gender: 'women', material: null})
+            const upperMaterialCleared = await admin.patch(`/admin/products/${product.id}`, {shoe: {upperMaterial: null}})
+            expect(upperMaterialCleared.json().data.details).toEqual({
+                gender: 'women',
+                upperMaterial: null,
+                soleMaterial: null,
+                usage: null,
+                countryOfOrigin: null,
+                closureType: null,
+                weightGrams: null,
+            })
 
             const both = await admin.patch(`/admin/products/${product.id}`, {
-                shoe: {gender: 'kids', material: 'mesh'},
+                shoe: {gender: 'kids', upperMaterial: 'mesh'},
             })
-            expect(both.json().data.details).toEqual({gender: 'kids', material: 'mesh'})
+            expect(both.json().data.details).toEqual({
+                gender: 'kids',
+                upperMaterial: 'mesh',
+                soleMaterial: null,
+                usage: null,
+                countryOfOrigin: null,
+                closureType: null,
+                weightGrams: null,
+            })
         })
 
         it('does not touch variants, images or status', async () => {
@@ -435,7 +468,7 @@ describe('Admin products: create, update, gallery (e2e)', () => {
             ['a malformed categoryId', {categoryId: 'nope'}],
             ['a malformed brandId', {brandId: 'nope'}],
             ['an unknown gender', {shoe: {gender: 'alien'}}],
-            ['an empty material', {shoe: {material: ''}}],
+            ['an empty upperMaterial', {shoe: {upperMaterial: ''}}],
         ]
 
         it.each(invalidPatches)('rejects %s', async (_label, body) => {
@@ -496,7 +529,7 @@ describe('Admin products: create, update, gallery (e2e)', () => {
 
         it('is persisted and can be reordered', async () => {
             const product = await createProduct(admin)
-            stubUploaded('products/a.webp','products/b.webp')
+            stubUploaded('products/a.webp', 'products/b.webp')
             await admin.put(`/admin/products/${product.id}/gallery`, {
                 images: [{fileKey: 'products/a.webp'}, {fileKey: 'products/b.webp'}],
             })
@@ -515,7 +548,7 @@ describe('Admin products: create, update, gallery (e2e)', () => {
         it('accepts exactly 12 images and rejects 13', async () => {
             const product = await createProduct(admin)
             const keys: string[] = []
-            for (let i = 0; i <12; i++) {
+            for (let i = 0; i < 12; i++) {
                 keys.push(`products/img-${i}.webp`)
             }
             stubUploaded(...keys)

@@ -90,7 +90,7 @@ describe('Public catalog: list, search, detail (e2e)', () => {
             categoryId: footwear.id,
             brandId: brandA.id,
             gender: 'unisex',
-            material: 'suede',
+            upperMaterial: 'suede',
             variants: [
                 {size: '42', color: 'black', price: 5000, stock: 0},
                 {size: '43', color: 'black', price: 100, stock: 9, isActive: false},
@@ -163,7 +163,7 @@ describe('Public catalog: list, search, detail (e2e)', () => {
                 minPrice: 1000,
                 maxPrice: 1500,
                 inStock: true,
-                details: {gender: 'men', material: null},
+                details: {gender: 'men', upperMaterial: null},
                 meta: {
                     pricing: {
                         minPrice: 1000,
@@ -189,7 +189,7 @@ describe('Public catalog: list, search, detail (e2e)', () => {
             expect(byId.get(p2.id)).toMatchObject({minPrice: 3000, maxPrice: 3500, inStock: true})
             // p3: the cheap variant is inactive (ignored) and the active one has no stock
             expect(byId.get(p3.id)).toMatchObject({minPrice: 5000, maxPrice: 5000, inStock: false})
-            expect(byId.get(p3.id).details).toEqual({gender: 'unisex', material: 'suede'})
+            expect(byId.get(p3.id).details).toEqual({gender: 'unisex', upperMaterial: 'suede'})
         })
 
         it('orders by newest first by default', async () => {
@@ -432,7 +432,7 @@ describe('Public catalog: list, search, detail (e2e)', () => {
                 minPrice: 1000,
                 maxPrice: 1500,
                 inStock: true,
-                details: {gender: 'men', material: null},
+                details: {gender: 'men', upperMaterial: null},
                 description: expect.any(String),
                 images: galleryImages(p1.id, 3),
                 options: expect.any(Array),
