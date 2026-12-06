@@ -24,7 +24,7 @@ import {
     createProduct,
     createPublishedProduct,
     getAdminProduct,
-    optionMap,
+    optionMap, shoeDetails,
 } from './product-test.util'
 
 describe('Admin products: detail and list (e2e)', () => {
@@ -107,7 +107,7 @@ describe('Admin products: detail and list (e2e)', () => {
                 minPrice: 1000,
                 maxPrice: 1500,
                 inStock: true,
-                details: {gender: 'unisex', upperMaterial: null},
+                details: shoeDetails('unisex',{ upperMaterial: null})
             })
             expect(data.images.map((i: any) => i.position)).toEqual([0, 1])
             expect(data.variants).toHaveLength(3) // admin sees inactive variants too

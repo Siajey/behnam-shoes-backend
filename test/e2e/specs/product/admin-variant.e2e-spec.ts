@@ -24,7 +24,7 @@ import {
     createPublishedProduct,
     getAdminProduct,
     seedVariants,
-    shoeBody,
+    shoeBody, shoeDetails,
     upsertUseCase,
 } from './product-test.util'
 
@@ -620,7 +620,7 @@ describe('Admin variants (e2e)', () => {
                 categoryId: category.id,
                 brandId: brand.id,
                 images: [],
-                details: {gender: 'women', upperMaterial: 'mesh'},
+                details: shoeDetails('women',{ upperMaterial: 'mesh'})
             })
             expect(variantIdsOf(created)).toEqual(sorted([source.variants[1].id, source.variants[2].id]))
             created.variants.forEach((v: any) => expect(v.productId).toBe(created.id))

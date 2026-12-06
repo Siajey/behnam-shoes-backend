@@ -29,6 +29,7 @@ import {
     seedVariants,
     setGallery,
     shoeBody,
+    shoeDetails,
     stubUploaded,
 } from './product-test.util'
 import {cdnUrl} from "../../util/fake-file-storage";
@@ -399,39 +400,13 @@ describe('Admin products: create, update, gallery (e2e)', () => {
             const product = await createProduct(admin, {gender: 'men', upperMaterial: 'leather'})
 
             const genderOnly = await admin.patch(`/admin/products/${product.id}`, {shoe: {gender: 'women'}})
-            expect(genderOnly.json().data.details).toEqual({
-                gender: 'women',
-                upperMaterial: 'leather',
-                soleMaterial: null,
-                usage: null,
-                countryOfOrigin: null,
-                closureType: null,
-                weightGrams: null,
-            })
+            expect(genderOnly.json().data.details).toEqual(shoeDetails('women', {upperMaterial: 'leather'}))
 
-            const upperMaterialCleared = await admin.patch(`/admin/products/${product.id}`, {shoe: {upperMaterial: null}})
-            expect(upperMaterialCleared.json().data.details).toEqual({
-                gender: 'women',
-                upperMaterial: null,
-                soleMaterial: null,
-                usage: null,
-                countryOfOrigin: null,
-                closureType: null,
-                weightGrams: null,
-            })
+            const cleared = await admin.patch(`/admin/products/${product.id}`, {shoe: {upperMaterial: null}})
+            expect(cleared.json().data.details).toEqual(shoeDetails('women'))
 
-            const both = await admin.patch(`/admin/products/${product.id}`, {
-                shoe: {gender: 'kids', upperMaterial: 'mesh'},
-            })
-            expect(both.json().data.details).toEqual({
-                gender: 'kids',
-                upperMaterial: 'mesh',
-                soleMaterial: null,
-                usage: null,
-                countryOfOrigin: null,
-                closureType: null,
-                weightGrams: null,
-            })
+            const both = await admin.patch(`/admin/products/${product.id}`, {shoe: {gender: 'kids', upperMaterial: 'mesh'}})
+            expect(both.json().data.details).toEqual(shoeDetails('kids', {upperMaterial: 'mesh'}))
         })
 
         it('does not touch variants, images or status', async () => {
