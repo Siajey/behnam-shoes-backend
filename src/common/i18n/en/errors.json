@@ -93,6 +93,7 @@
     "optionInUse": "Attribute options ({optionIds}) are currently in use by products and cannot be removed."
   },
   "variant": {
+    "invalidShoeDetails": "The provided shoe detail '{field}' is invalid.",
     "insufficientStock": "Insufficient stock available for one or more variants.",
     "alreadyAssigned": "The following variants are already assigned to another product: {variantIds}.",
     "notFound": "Product variant not found.",

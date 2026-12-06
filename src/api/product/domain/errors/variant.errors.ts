@@ -69,3 +69,13 @@ export class InsufficientStockError extends ConflictError {
         })
     }
 }
+
+export class InvalidShoeDetailsError extends ValidationError {
+    constructor(field: string) {
+        super({
+            message: 'errors.product.invalidShoeDetails',
+            code: 'PRODUCT_INVALID_SHOE_DETAILS',
+            details: { field },
+        })
+    }
+}

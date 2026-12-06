@@ -1,7 +1,7 @@
-import { NonOperationalError } from '@common/errors'
+import {NonOperationalError} from '@common/errors'
 import {Product, ProductProps, ShoeProduct} from '@api/product/domain'
 
-import { productImages, products, shoeProductDetails } from '../models/product.model'
+import {productImages, products, shoeProductDetails} from '../models/product.model'
 
 type ProductRow = typeof products.$inferSelect
 type ImageRow = typeof productImages.$inferSelect
@@ -18,7 +18,7 @@ export class ProductMapper {
             categoryId: row.categoryId,
             brandId: row.brandId,
             images: images
-                .map((i) => ({ id: i.id, fileKey: i.fileKey, altText: i.altText, position: i.position }))
+                .map((i) => ({id: i.id, fileKey: i.fileKey, altText: i.altText, position: i.position}))
                 .sort((a, b) => a.position - b.position),
             publishedAt: row.publishedAt,
             createdAt: row.createdAt,
@@ -28,11 +28,19 @@ export class ProductMapper {
         switch (row.type) {
             case 'shoe':
                 if (!shoe) {
-                    throw new NonOperationalError({ details: { productId: row.id, missing: 'shoe details' } })
+                    throw new NonOperationalError({details: {productId: row.id, missing: 'shoe details'}})
                 }
-                return ShoeProduct.restore(props, { gender: shoe.gender, material: shoe.material })
+                return ShoeProduct.restore(props, {
+                    gender: shoe.gender,
+                    upperMaterial: shoe.upperMaterial,
+                    soleMaterial: shoe.soleMaterial,
+                    usage: shoe.usage,
+                    countryOfOrigin: shoe.countryOfOrigin,
+                    closureType: shoe.closureType,
+                    weightGrams: shoe.weightGrams,
+                })
             default:
-                throw new NonOperationalError({ details: { productId: row.id, type: row.type } })
+                throw new NonOperationalError({details: {productId: row.id, type: row.type}})
         }
     }
 
@@ -64,7 +72,16 @@ export class ProductMapper {
             })),
             shoe:
                 product instanceof ShoeProduct
-                    ? { productId: product.id, gender: product.gender, material: product.material }
+                    ? {
+                        productId: product.id,
+                        gender: product.gender,
+                        upperMaterial: product.upperMaterial,
+                        soleMaterial: product.soleMaterial,
+                        usage: product.usage,
+                        countryOfOrigin: product.countryOfOrigin,
+                        closureType: product.closureType,
+                        weightGrams: product.weightGrams,
+                    }
                     : null,
         }
     }
