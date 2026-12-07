@@ -198,5 +198,17 @@
     "slugTaken": "The slug \"{slug}\" is already in use.",
     "invalid": "Invalid blog post: {reason}.",
     "notPublishable": "This blog post cannot be published."
+  },
+  "accounting": {
+    "agentUnauthorized": "The accounting agent is not authorized to perform this operation.",
+    "agentNotFound": "The accounting agent was not found.",
+    "invalidAgent": "The accounting agent is invalid: {reason}.",
+    "syncInProgress": "An accounting synchronization is already in progress.",
+    "syncNotFound": "The accounting synchronization was not found.",
+    "syncNotRunning": "The accounting synchronization is not currently running.",
+    "syncIncomplete": "The accounting synchronization has not been completed.",
+    "jobNotFound": "The accounting job was not found.",
+    "jobNotRetryable": "This accounting job cannot be retried.",
+    "noActiveAgent": "No active accounting agent is available."
   }
 }

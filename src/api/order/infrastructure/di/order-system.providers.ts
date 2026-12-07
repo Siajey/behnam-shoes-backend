@@ -1,10 +1,10 @@
 import {
     createProvider,
-    EXPIRE_UNPAID_ORDERS,
+    EXPIRE_UNPAID_ORDERS, GET_ORDER_INVOICE_SNAPSHOT,
     GET_ORDER_PAYMENT_INFO,
     GET_PAYABLE_ORDER,
     GET_PRODUCT_SALES,
-    HAS_PURCHASED_PRODUCT,
+    HAS_PURCHASED_PRODUCT, LIST_PAID_ORDER_REFS,
     MARK_ORDER_PAID,
     ORDER_CART_GATEWAY,
     ORDER_PROMOTIONS,
@@ -14,11 +14,11 @@ import {
 } from '@common/di'
 
 import {
-    ExpireUnpaidOrdersUseCase,
+    ExpireUnpaidOrdersUseCase, GetOrderInvoiceSnapshotUseCase,
     GetOrderPaymentInfoUseCase,
     GetPayableOrderUseCase,
     GetProductSalesUseCase,
-    HasPurchasedProductUseCase,
+    HasPurchasedProductUseCase, ListPaidOrderRefsUseCase,
     MarkOrderPaidUseCase, ReleaseClosedOrderStockUseCase,
     SyncShipmentStatusesUseCase,
 } from '@api/order/application'
@@ -38,4 +38,6 @@ export const OrderSystemUseCaseProviders = [
     createProvider<SyncShipmentStatusesUseCase>(SYNC_SHIPMENT_STATUSES, SyncShipmentStatusesUseCase, [ORDER_REPOSITORY, ORDER_SHIPMENTS]),
     createProvider<HasPurchasedProductUseCase>(HAS_PURCHASED_PRODUCT, HasPurchasedProductUseCase, [ORDER_REPOSITORY]),
     createProvider<ReleaseClosedOrderStockUseCase>(RELEASE_CLOSED_ORDER_STOCK, ReleaseClosedOrderStockUseCase, [ORDER_REPOSITORY,ORDER_STOCK]),
+    createProvider<ListPaidOrderRefsUseCase>(LIST_PAID_ORDER_REFS, ListPaidOrderRefsUseCase, [ORDER_REPOSITORY]),
+    createProvider<GetOrderInvoiceSnapshotUseCase>(GET_ORDER_INVOICE_SNAPSHOT, GetOrderInvoiceSnapshotUseCase, [ORDER_REPOSITORY]),
 ]

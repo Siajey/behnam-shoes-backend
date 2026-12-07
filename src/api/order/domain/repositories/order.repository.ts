@@ -13,6 +13,7 @@ export interface OrderPage {
     orders: Order[]
     nextCursor: string | null
 }
+
 export interface ProductUnitsSold {
     productId: string
     unitsSold: number
@@ -40,4 +41,6 @@ export interface IOrderRepository {
     hasPurchasedProduct(userId: string, productId: string): Promise<boolean>
 
     findClosedIdsSince(since: Date, limit: number): Promise<string[]>
+
+    findPaidRefsSince(since: Date, limit: number): Promise<{ orderId: string; paidAt: Date }[]>
 }

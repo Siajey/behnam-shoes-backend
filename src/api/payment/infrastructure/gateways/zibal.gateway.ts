@@ -11,6 +11,7 @@ import {PaymentGatewayError} from '@api/payment/domain'
 import {ConfigProvider} from '@common/configuration'
 import {CIRCUIT_BREAKER_FACTORY, CONFIG_PROVIDER} from '@common/di'
 import {CircuitBreakerError, ICircuitBreaker, ICircuitBreakerFactory} from "@common/resilience";
+import {rialToToman, tomanToRial} from "@common/money"
 
 interface ZibalResponse {
     result: number;
@@ -52,7 +53,8 @@ export class ZibalGateway implements IPaymentGateway {
 
     async requestPayment(request: GatewayPaymentRequest): Promise<GatewayPaymentTarget> {
         const body = await this.post('request', 'request', {
-            merchant: this.config.get('ZIBAL_MERCHANT'), amount: request.amount * this.multiplier(),
+            merchant: this.config.get('ZIBAL_MERCHANT'),
+            amount: tomanToRial(request.amount),
             callbackUrl: request.callbackUrl, description: request.description, orderId: request.paymentId
         })
         if (body.result !== 100 || body.trackId === undefined) throw new PaymentGatewayError({
@@ -81,8 +83,7 @@ export class ZibalGateway implements IPaymentGateway {
             case 201:
                 return {
                     status: 'paid',
-                    amount: body.amount !== undefined ? Math.round(body.amount / this.multiplier()) : null,
-                    trackingCode: body.refNumber !== undefined ? String(body.refNumber) : null,
+                    amount: body.amount !== undefined ? rialToToman(body.amount) : null,                    trackingCode: body.refNumber !== undefined ? String(body.refNumber) : null,
                     cardMask: body.cardNumber ?? null,
                     paidAt: body.paidAt ? new Date(body.paidAt) : null,
                     failureCode: null
@@ -101,10 +102,6 @@ export class ZibalGateway implements IPaymentGateway {
         return {status, amount: null, trackingCode: null, cardMask: null, paidAt: null, failureCode}
     }
 
-    private multiplier(): number {
-        const n = Number(this.config.getOptional('ZIBAL_AMOUNT_MULTIPLIER') ?? 10);
-        return Number.isFinite(n) && n > 0 ? n : 10
-    }
 
     private baseUrl(): string {
         return (this.config.getOptional('ZIBAL_BASE_URL') ?? 'https://gateway.zibal.ir').replace(/\/+$/, '')

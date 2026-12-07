@@ -165,6 +165,21 @@ export class OrderRepository implements IOrderRepository {
         return rows.map((r) => r.id)
     }
 
+    async findPaidRefsSince(since: Date, limit: number): Promise<{ orderId: string; paidAt: Date }[]> {
+        const rows = await this.db
+            .select({id: schema.orders.id, paidAt: schema.orders.paidAt})
+            .from(schema.orders)
+            .where(
+                and(
+                    gte(schema.orders.paidAt, since),
+                    inArray(schema.orders.status, ['paid', 'processing', 'shipped', 'delivered']),
+                ),
+            )
+            .orderBy(asc(schema.orders.paidAt))
+            .limit(limit)
+        return rows.flatMap((r) => (r.paidAt ? [{orderId: r.id, paidAt: r.paidAt}] : []))
+    }
+
     private async page(
         criteria: ListQuery<never>,
         ...conditions: (SQL | undefined)[]
