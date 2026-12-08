@@ -4,8 +4,9 @@ import {ILogger} from '@common/logger'
 import {STALE_SYNC_MS} from '../../helpers'
 import {IAccountingSettings} from '../../ports'
 import {AuditWriter} from '../../services'
+import {IWatchAgents} from "../../interfaces";
 
-export default class WatchAgentsUseCase {
+export default class WatchAgentsUseCase implements IWatchAgents {
     constructor(
         private readonly agents: IAgentRepository,
         private readonly syncs: ISyncRepository,

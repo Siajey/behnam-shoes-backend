@@ -20,12 +20,14 @@ export class ProductVariantIngest implements IVariantIngest {
             unchanged: r.unchanged,
             overridden: r.overridden,
             rejected: r.rejectedExternalIds.length,
-            changes: r.changes,
+            changes: r.changes
         }
     }
 
     async deactivateMissing(source: string, presentExternalIds: string[]) {
         const r = await this.deactivateVariants.execute({source, presentExternalIds})
-        return {deactivated: r.deactivatedItems}
+        return {
+            deactivated: r.deactivatedItems
+        }
     }
 }

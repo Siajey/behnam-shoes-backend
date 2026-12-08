@@ -8,10 +8,12 @@ import {SessionModule} from '@api/session'
 import {DatabaseModule} from '@common/db'
 import {
     EXPIRE_UNPAID_ORDERS,
+    GET_ORDER_INVOICE_SNAPSHOT,
     GET_ORDER_PAYMENT_INFO,
     GET_PAYABLE_ORDER,
     GET_PRODUCT_SALES,
     HAS_PURCHASED_PRODUCT,
+    LIST_PAID_ORDER_REFS,
     MARK_ORDER_PAID,
     ORDER_CART_GATEWAY,
     ORDER_PROMOTIONS,
@@ -73,7 +75,16 @@ import {ReleaseClosedOrderStockJob} from "@api/order/infrastructure/jobs/release
         ...OrderSystemUseCaseProviders,
         ExpireUnpaidOrdersJob,
     ],
-    exports: [EXPIRE_UNPAID_ORDERS, GET_ORDER_PAYMENT_INFO, GET_PAYABLE_ORDER, MARK_ORDER_PAID, GET_PRODUCT_SALES, HAS_PURCHASED_PRODUCT],
+    exports: [
+        EXPIRE_UNPAID_ORDERS,
+        GET_ORDER_PAYMENT_INFO,
+        GET_PAYABLE_ORDER,
+        MARK_ORDER_PAID,
+        GET_PRODUCT_SALES,
+        HAS_PURCHASED_PRODUCT,
+        LIST_PAID_ORDER_REFS,
+        GET_ORDER_INVOICE_SNAPSHOT
+    ],
 })
 export class OrderModule {
 }

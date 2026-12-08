@@ -1,5 +1,5 @@
 import {Inject, Injectable} from '@nestjs/common'
-import {and, asc, count, desc, eq, inArray, lt, lte, or} from 'drizzle-orm'
+import {and, asc, count, desc, eq, inArray, lt, lte, or, sql} from 'drizzle-orm'
 
 import {Database} from '@common/db'
 import {DATABASE} from '@common/di'
@@ -32,9 +32,29 @@ export class JobRepository implements IJobRepository {
     }
 
     async claimDue(input: {
-        agentId: string; now: Date; leaseMs: number; types: string[]; limit: number
+        agentId: string
+        now: Date
+        leaseMs: number
+        types: string[]
+        limit: number
     }): Promise<AccountingJob[]> {
         return this.db.transaction(async (tx) => {
+            await tx
+                .update(j)
+                .set({
+                    status: 'needs_attention',
+                    lastError: 'the agent never finished this job',
+                    claimedUntil: null,
+                    updatedAt: input.now,
+                })
+                .where(
+                    and(
+                        eq(j.status, 'claimed'),
+                        lte(j.claimedUntil, input.now),
+                        sql`${j.attempts} >= ${j.maxAttempts}`,
+                    ),
+                )
+
             const rows = await tx
                 .select()
                 .from(j)
@@ -42,26 +62,39 @@ export class JobRepository implements IJobRepository {
                     and(
                         inArray(j.type, input.types),
                         or(
-                            and(eq(j.status, 'pending'), lte(j.nextAttemptAt, input.now)),
-                            and(eq(j.status, 'claimed'), lt(j.claimedUntil, input.now)),
+                            and(
+                                eq(j.status, 'pending'),
+                                lte(j.nextAttemptAt, input.now),
+                            ),
+                            and(
+                                eq(j.status, 'claimed'),
+                                lte(j.claimedUntil, input.now),
+                                sql`${j.attempts} < ${j.maxAttempts}`,
+                            ),
                         ),
                     ),
                 )
-                .orderBy(asc(j.nextAttemptAt))
+                .orderBy(asc(j.createdAt), asc(j.id))
                 .limit(input.limit)
                 .for('update', {skipLocked: true})
 
             const claimed: AccountingJob[] = []
+
             for (const row of rows) {
                 const job = AccountingJob.restore(row)
-                if (job.attempts >= job.maxAttempts) job.giveUp('the agent never finished this job', input.now)
-                else {
-                    job.claim(input.agentId, input.now, input.leaseMs)
-                    claimed.push(job)
-                }
+
+                job.claim(input.agentId, input.now, input.leaseMs)
+
+                claimed.push(job)
+
                 const {id, createdAt: _c, ...rest} = job.toProps()
-                await tx.update(j).set(rest).where(eq(j.id, id))
+
+                await tx
+                    .update(j)
+                    .set(rest)
+                    .where(eq(j.id, id))
             }
+
             return claimed
         })
     }
@@ -69,7 +102,7 @@ export class JobRepository implements IJobRepository {
     async list(filter: {
         status?: JobStatus;
         type?: string,
-        orderId: string
+        orderId?: string
     }, query: PageQuery): Promise<Paged<AccountingJob>> {
         const where = and(
             filter.status ? eq(j.status, filter.status) : undefined,

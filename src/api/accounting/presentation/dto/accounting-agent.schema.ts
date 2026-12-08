@@ -19,7 +19,7 @@ export type StartSyncBody = z.infer<typeof StartSyncSchema>
 
 const AgentItemSchema = z.object({
     externalId: z.string().trim().min(1, invalid).max(100, invalid),
-    code: z.string().max(100, invalid).nullable(),
+    code: z.string().max(255, invalid).nullable(),
     title: z.string().max(255, invalid).nullable(),
     isActive: z.boolean(invalid),
     properties: z.array(z.object({

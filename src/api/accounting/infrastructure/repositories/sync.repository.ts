@@ -34,7 +34,12 @@ export class SyncRepository implements ISyncRepository {
     }
 
     async findLast() {
-        const [row] = await this.db.select().from(s).orderBy(desc(s.startedAt)).limit(1)
+        const [row] = await this.db
+            .select()
+            .from(s)
+            .orderBy(desc(s.startedAt), desc(s.id))
+            .limit(1)
+
         return row ? SyncRun.restore(row) : null
     }
 
@@ -46,7 +51,10 @@ export class SyncRepository implements ISyncRepository {
         const rows = await this.db
             .select()
             .from(s)
-            .where(and(eq(s.status, 'running'), lt(sql`coalesce(${s.lastBatchAt}, ${s.startedAt})`, before)))
+            .where(and(eq(s.status, 'running'), lt(sql`coalesce(
+            ${s.lastBatchAt},
+            ${s.startedAt}
+            )`, before)))
         return rows.map((r) => SyncRun.restore(r))
     }
 
@@ -63,7 +71,11 @@ export class SyncRepository implements ISyncRepository {
 
     async list(query: PageQuery): Promise<Paged<SyncRun>> {
         const [rows, [total]] = await Promise.all([
-            this.db.select().from(s).orderBy(desc(s.startedAt)).limit(query.pageSize).offset(offsetOf(query)),
+            this.db.select()
+                .from(s)
+                .orderBy(desc(s.startedAt), desc(s.id))
+                .limit(query.pageSize)
+                .offset(offsetOf(query)),
             this.db.select({n: count()}).from(s),
         ])
         return {items: rows.map((r) => SyncRun.restore(r)), total: total?.n ?? 0}
@@ -94,8 +106,17 @@ export class SyncRepository implements ISyncRepository {
         return removed.length
     }
 
-    private async one(condition: ReturnType<typeof eq>, order = desc(s.startedAt)): Promise<SyncRun | null> {
-        const [row] = await this.db.select().from(s).where(condition).orderBy(order).limit(1)
+    private async one(
+        condition: ReturnType<typeof eq>,
+        order = [desc(s.startedAt), desc(s.id)],
+    ): Promise<SyncRun | null> {
+        const [row] = await this.db
+            .select()
+            .from(s)
+            .where(condition)
+            .orderBy(...order)
+            .limit(1)
+
         return row ? SyncRun.restore(row) : null
     }
 }

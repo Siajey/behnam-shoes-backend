@@ -19,7 +19,7 @@ export class ConfigAccountingSettings implements IAccountingSettings {
             priceUnit: this.config.getOptional('ACCOUNTING_PRICE_UNIT') === 'toman' ? 'toman' : 'rial',
             stockIds: stockIds ? new Set(stockIds.split(',').map((s) => Number(s.trim())).filter(Number.isFinite)) : null,
             attributeMap: new Map(Object.entries(map).map(([title, name]) => [normalizeText(title), name])),
-            syncIntervalSeconds: this.number('ACCOUNTING_SYNC_INTERVAL_SECONDS', 1800),
+            syncIntervalSeconds: this.number('ACCOUNTING_SYNC_INTERVAL_SECONDS', 21600),
             pollIntervalSeconds: this.number('ACCOUNTING_POLL_INTERVAL_SECONDS', 30),
             onlineWindowSeconds: this.number('ACCOUNTING_ONLINE_SECONDS', 180),
             provider: this.config.getOptional('ACCOUNTING_PROVIDER') ?? 'dasht',

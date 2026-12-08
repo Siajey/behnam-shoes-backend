@@ -66,8 +66,16 @@ export class Variant {
     }
 
     private static assertSnapshot(s: ExternalVariantSnapshot): void {
-        if (!Number.isInteger(s.price) || s.price < 0) throw new InvalidVariantPriceError()
-        if (!Number.isInteger(s.stock) || s.stock < 0) throw new InvalidVariantStockError()
+        Variant.cleanText(s.sku, 100, 'sku')
+        Variant.cleanText(s.title, 255, 'title')
+
+        if (!Number.isInteger(s.price) || s.price < 0) {
+            throw new InvalidVariantPriceError()
+        }
+
+        if (!Number.isInteger(s.stock) || s.stock < 0) {
+            throw new InvalidVariantStockError()
+        }
     }
 
     static createFromExternal(source: string, externalId: string, snapshot: ExternalVariantSnapshot) {
@@ -89,7 +97,9 @@ export class Variant {
 
     private static cleanText(value: string, max: number, field: string): string {
         const text = value.trim()
-        if (text.length < 1 || text.length > max) throw new InvalidVariantFieldError(field)
+        if (text.length < 1 || text.length > max) {
+            throw new InvalidVariantFieldError(field)
+        }
         return text
     }
 

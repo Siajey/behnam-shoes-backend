@@ -14,9 +14,13 @@ export default class ClaimJobsUseCase implements IClaimJobs {
 
     async execute(agent: AccountingAgent, command: { max: number; types: string[] }): Promise<AccountingJob[]> {
         const now = new Date()
+        const limit = Math.min(Math.max(command.max, 1), 10)
         const claimed = await this.jobs.claimDue({
-            agentId: agent.id, now, leaseMs: JOB_LEASE_MS, types: command.types,
-            limit: Math.min(Math.max(command.max, 1), 10),
+            agentId: agent.id,
+            now,
+            leaseMs: JOB_LEASE_MS,
+            types: command.types,
+            limit,
         })
 
         const ready: AccountingJob[] = []
@@ -25,8 +29,11 @@ export default class ClaimJobsUseCase implements IClaimJobs {
                 job.giveUp('the order was cancelled or can no longer be billed', now)
                 await this.jobs.save(job)
                 await this.audit.write({
-                    event: 'job.needs_attention', level: 'warn', agentId: agent.id,
-                    summary: 'An invoice was not sent: its order can no longer be billed', data: { jobId: job.id },
+                    event: 'job.needs_attention',
+                    level: 'warn',
+                    agentId: agent.id,
+                    summary: 'An invoice was not sent: its order can no longer be billed',
+                    data: { jobId: job.id },
                 })
                 continue
             }

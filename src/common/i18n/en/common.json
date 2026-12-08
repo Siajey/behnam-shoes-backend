@@ -14,167 +14,180 @@
     "loginByOtp": "Please login using OTP"
   },
   "user": {
-    "createUserSuccess": "The user has been created successfully",
-    "getUsersSuccess": "The users have been retrieved successfully",
-    "updateUserSuccess": "The user has been updated successfully"
+    "createUserSuccess": "User has been created successfully",
+    "getUsersSuccess": "Users have been retrieved successfully",
+    "updateUserSuccess": "User has been updated successfully"
   },
   "address": {
-    "getAddressesSuccess": "The addresses have been retrieved successfully.",
-    "createAddressSuccess": "The address has been created successfully.",
-    "updateAddressSuccess": "The address has been updated successfully.",
-    "setDefaultAddressSuccess": "The default has been address set successfully.",
-    "deleteAddressSuccess": "The address has been deleted successfully."
+    "getAddressesSuccess": "Addresses have been retrieved successfully.",
+    "createAddressSuccess": "Address has been created successfully.",
+    "updateAddressSuccess": "Address has been updated successfully.",
+    "setDefaultAddressSuccess": "Default has been address set successfully.",
+    "deleteAddressSuccess": "Address has been deleted successfully."
   },
   "product": {
-    "listSuccess": "The products retrieved successfully.",
-    "searchSuccess": "The products searched successfully.",
-    "filtersSuccess": "The product filters retrieved successfully.",
-    "getSuccess": "The product retrieved successfully.",
-    "createSuccess": "The product created successfully.",
-    "updateSuccess": "The product updated successfully.",
-    "galleryUpdateSuccess": "The product gallery updated successfully.",
-    "publishSuccess": "The product published successfully.",
-    "unpublishSuccess": "The product unpublished successfully.",
-    "archiveSuccess": "The product archived successfully.",
-    "mergeSuccess": "The products merged successfully.",
-    "splitSuccess": "The product split successfully.",
+    "listSuccess": "Products retrieved successfully.",
+    "searchSuccess": "Products searched successfully.",
+    "filtersSuccess": "Product filters retrieved successfully.",
+    "getSuccess": "Product retrieved successfully.",
+    "createSuccess": "Product created successfully.",
+    "updateSuccess": "Product updated successfully.",
+    "galleryUpdateSuccess": "Product gallery updated successfully.",
+    "publishSuccess": "Product published successfully.",
+    "unpublishSuccess": "Product unpublished successfully.",
+    "archiveSuccess": "Product archived successfully.",
+    "mergeSuccess": "Products merged successfully.",
+    "splitSuccess": "Product split successfully.",
     "imageUploadUrlSuccess": "The image upload URL generated successfully.",
-    "attributesGetSuccess": "The product attributes retrieved successfully.",
-    "attributesUpdateSuccess": "The product attributes updated successfully."
+    "attributesGetSuccess": "Product attributes retrieved successfully.",
+    "attributesUpdateSuccess": "Product attributes updated successfully."
   },
   "attribute": {
-    "listSuccess": "The attributes retrieved successfully.",
-    "getSuccess": "The attribute retrieved successfully.",
-    "createSuccess": "The attribute created successfully.",
-    "updateSuccess": "The attribute updated successfully.",
-    "deleteSuccess": "The attribute deleted successfully."
+    "listSuccess": "Attributes retrieved successfully.",
+    "getSuccess": "Attribute retrieved successfully.",
+    "createSuccess": "Attribute created successfully.",
+    "updateSuccess": "Attribute updated successfully.",
+    "deleteSuccess": "Attribute deleted successfully."
   },
   "brand": {
-    "listSuccess": "The brands retrieved successfully.",
-    "createSuccess": "The brand created successfully.",
-    "updateSuccess": "The brand updated successfully.",
-    "deleteSuccess": "The brand deleted successfully.",
+    "listSuccess": "Brands retrieved successfully.",
+    "createSuccess": "Brand created successfully.",
+    "updateSuccess": "Brand updated successfully.",
+    "deleteSuccess": "Brand deleted successfully.",
     "imageUploadUrlSuccess": "The image upload URL generated successfully."
   },
   "category": {
-    "listSuccess": "The categories retrieved successfully.",
-    "createSuccess": "The category created successfully.",
-    "updateSuccess": "The category updated successfully.",
-    "deleteSuccess": "The category deleted successfully.",
+    "listSuccess": "Categories retrieved successfully.",
+    "createSuccess": "Category created successfully.",
+    "updateSuccess": "Category updated successfully.",
+    "deleteSuccess": "Category deleted successfully.",
     "imageUploadUrlSuccess": "The image upload URL generated successfully."
   },
   "variant": {
-    "unassignedListSuccess": "The unassigned variants retrieved successfully.",
-    "attachSuccess": "The variants attached to the product successfully.",
-    "moveSuccess": "The variants moved successfully.",
-    "listSuccess": "The variants retrieved successfully.",
-    "createSuccess": "The variant created successfully.",
-    "editSuccess": "The variant updated successfully.",
-    "releaseOverrideSuccess": "The variant override released successfully.",
-    "deleteSuccess": "The variant deleted successfully."
+    "unassignedListSuccess": "Unassigned variants retrieved successfully.",
+    "attachSuccess": "Variants attached to the product successfully.",
+    "moveSuccess": "Variants moved successfully.",
+    "listSuccess": "Variants retrieved successfully.",
+    "createSuccess": "Variant created successfully.",
+    "editSuccess": "Variant updated successfully.",
+    "releaseOverrideSuccess": "Variant override released successfully.",
+    "deleteSuccess": "Variant deleted successfully."
   },
   "cart": {
-    "getSuccess": "The cart retrieved successfully.",
+    "getSuccess": "Cart retrieved successfully.",
     "addItemSuccess": "The item added to your cart successfully.",
-    "updateItemSuccess": "The cart item quantity updated successfully.",
+    "updateItemSuccess": "Cart item quantity updated successfully.",
     "removeItemSuccess": "The item removed from your cart successfully.",
-    "clearSuccess": "The cart cleared successfully.",
-    "mergeSuccess": "The carts merged successfully.",
-    "applyCouponSuccess": "The coupon applied to your cart successfully.",
-    "removeCouponSuccess": "The coupon removed from your cart successfully."
+    "clearSuccess": "Cart cleared successfully.",
+    "mergeSuccess": "Carts merged successfully.",
+    "applyCouponSuccess": "Coupon applied to your cart successfully.",
+    "removeCouponSuccess": "Coupon removed from your cart successfully."
   },
   "favorites": {
-    "listSuccess": "The favorite products retrieved successfully.",
-    "idsSuccess": "The favorite product IDs retrieved successfully.",
-    "addSuccess": "The product added to favorites successfully.",
-    "removeSuccess": "The product removed from favorites successfully.",
-    "mergeSuccess": "The favorite products merged successfully."
+    "listSuccess": "Favorite products retrieved successfully.",
+    "idsSuccess": "Favorite product IDs retrieved successfully.",
+    "addSuccess": "Product added to favorites successfully.",
+    "removeSuccess": "Product removed from favorites successfully.",
+    "mergeSuccess": "Favorite products merged successfully."
   },
   "discount": {
-    "listSuccess": "The discounts retrieved successfully.",
-    "getSuccess": "The discount retrieved successfully.",
-    "createSuccess": "The discount created successfully.",
-    "updateSuccess": "The discount updated successfully.",
-    "deleteSuccess": "The discount deleted successfully."
+    "listSuccess": "Discounts retrieved successfully.",
+    "getSuccess": "Discount retrieved successfully.",
+    "createSuccess": "Discount created successfully.",
+    "updateSuccess": "Discount updated successfully.",
+    "deleteSuccess": "Discount deleted successfully."
   },
   "coupon": {
-    "listSuccess": "The coupons retrieved successfully.",
-    "getSuccess": "The coupon retrieved successfully.",
-    "createSuccess": "The coupon created successfully.",
-    "updateSuccess": "The coupon updated successfully.",
-    "deleteSuccess": "The coupon deleted successfully.",
-    "usageSuccess": "The coupon usage information retrieved successfully."
+    "listSuccess": "Coupons retrieved successfully.",
+    "getSuccess": "Coupon retrieved successfully.",
+    "createSuccess": "Coupon created successfully.",
+    "updateSuccess": "Coupon updated successfully.",
+    "deleteSuccess": "Coupon deleted successfully.",
+    "usageSuccess": "Coupon usage information retrieved successfully."
   },
   "order": {
     "placeSuccess": "Your order has been placed successfully.",
-    "listSuccess": "The orders retrieved successfully.",
-    "getSuccess": "The order details retrieved successfully.",
+    "listSuccess": "Orders retrieved successfully.",
+    "getSuccess": "Order details retrieved successfully.",
     "cancelSuccess": "Your order has been cancelled successfully.",
-    "statusUpdateSuccess": "The order status updated successfully."
+    "statusUpdateSuccess": "Order status updated successfully."
   },
   "insights": {
-    "productStatsRefreshSuccess": "The product statistics have been refreshed successfully."
+    "productStatsRefreshSuccess": "Product statistics have been refreshed successfully."
   },
   "payment": {
-    "startSuccess": "The payment has been started successfully.",
-    "getSuccess": "The payment status retrieved successfully.",
-    "listSuccess": "The order payments retrieved successfully."
+    "startSuccess": "Payment has been started successfully.",
+    "getSuccess": "Payment status retrieved successfully.",
+    "listSuccess": "Order payments retrieved successfully."
   },
   "shipping": {
-    "methodListSuccess": "The shipping methods retrieved successfully.",
-    "methodGetSuccess": "The shipping method retrieved successfully.",
-    "methodCreateSuccess": "The shipping method created successfully.",
-    "methodUpdateSuccess": "The shipping method updated successfully.",
-    "methodDeleteSuccess": "The shipping method deleted successfully.",
-    "optionsSuccess": "The shipping options retrieved successfully.",
+    "methodListSuccess": "Shipping methods retrieved successfully.",
+    "methodGetSuccess": "Shipping method retrieved successfully.",
+    "methodCreateSuccess": "Shipping method created successfully.",
+    "methodUpdateSuccess": "Shipping method updated successfully.",
+    "methodDeleteSuccess": "Shipping method deleted successfully.",
+    "optionsSuccess": "Shipping options retrieved successfully.",
     "shipmentRefreshSuccess": "Shipment information refreshed successfully."
   },
   "review": {
-    "listSuccess": "The product reviews retrieved successfully.",
+    "listSuccess": "Product reviews retrieved successfully.",
     "meSuccess": "Your review information retrieved successfully.",
     "createSuccess": "The review submitted successfully.",
     "editSuccess": "The review updated successfully.",
     "deleteSuccess": "The review deleted successfully.",
     "adminListSuccess": "The reviews retrieved successfully.",
-    "recalculateSuccess": "The product ratings recalculated successfully.",
+    "recalculateSuccess": "Product ratings recalculated successfully.",
     "replySuccess": "The reply to review submitted successfully.",
     "replyDeleteSuccess": "The review reply deleted successfully.",
     "adminDeleteSuccess": "The review deleted successfully."
   },
   "settings": {
-    "adminGetSuccess": "The settings retrieved successfully.",
+    "adminGetSuccess": "Settings retrieved successfully.",
     "uploadUrlSuccess": "The image upload URL generated successfully.",
     "heroUpdateSuccess": "The hero section updated successfully.",
     "heroImageRemoveSuccess": "The hero image removed successfully.",
-    "getSuccess": "The settings retrieved successfully."
+    "getSuccess": "Settings retrieved successfully."
   },
   "story": {
-    "adminListSuccess": "The stories retrieved successfully.",
-    "uploadUrlSuccess": "The story image upload URL generated successfully.",
-    "adminGetSuccess": "The story retrieved successfully.",
-    "viewersSuccess": "The story viewers retrieved successfully.",
-    "createSuccess": "The story created successfully.",
-    "editSuccess": "The story updated successfully.",
-    "deleteSuccess": "The story deleted successfully.",
-    "listSuccess": "The stories retrieved successfully.",
+    "adminListSuccess": "Stories retrieved successfully.",
+    "uploadUrlSuccess": "Story image upload URL generated successfully.",
+    "adminGetSuccess": "Story retrieved successfully.",
+    "viewersSuccess": "Story viewers retrieved successfully.",
+    "createSuccess": "Story created successfully.",
+    "editSuccess": "Story updated successfully.",
+    "deleteSuccess": "Story deleted successfully.",
+    "listSuccess": "Stories retrieved successfully.",
     "stateSuccess": "Your story state retrieved successfully.",
-    "viewSuccess": "The story marked as viewed successfully.",
-    "likeSuccess": "The story liked successfully.",
-    "unlikeSuccess": "The story unliked successfully."
+    "viewSuccess": "Story marked as viewed successfully.",
+    "likeSuccess": "Story liked successfully.",
+    "unlikeSuccess": "Story unliked successfully."
   },
   "blog": {
-    "adminListSuccess": "The blog posts retrieved successfully.",
-    "adminGetSuccess": "The blog post retrieved successfully.",
-    "createSuccess": "The blog post created successfully.",
-    "editSuccess": "The blog post updated successfully.",
-    "publishSuccess": "The blog post published successfully.",
-    "unpublishSuccess": "The blog post unpublished successfully.",
-    "deleteSuccess": "The blog post deleted successfully.",
-    "previewSuccess": "The blog content preview generated successfully.",
-    "uploadUrlSuccess": "The blog image upload URL generated successfully.",
-    "listSuccess": "The blog posts retrieved successfully.",
-    "getSuccess": "The blog post retrieved successfully.",
-    "tagsSuccess": "The blog tags retrieved successfully.",
-    "sitemapSuccess": "The blog sitemap retrieved successfully."
+    "adminListSuccess": "Blog posts retrieved successfully.",
+    "adminGetSuccess": "Blog post retrieved successfully.",
+    "createSuccess": "Blog post created successfully.",
+    "editSuccess": "Blog post updated successfully.",
+    "publishSuccess": "Blog post published successfully.",
+    "unpublishSuccess": "Blog post unpublished successfully.",
+    "deleteSuccess": "Blog post deleted successfully.",
+    "previewSuccess": "Blog content preview generated successfully.",
+    "uploadUrlSuccess": "Blog image upload URL generated successfully.",
+    "listSuccess": "Blog posts retrieved successfully.",
+    "getSuccess": "Blog post retrieved successfully.",
+    "tagsSuccess": "Blog tags retrieved successfully.",
+    "sitemapSuccess": "Blog sitemap retrieved successfully."
+  },
+  "accounting": {
+    "statusSuccess": "Accounting status retrieved successfully.",
+    "agentCreateSuccess": "Accounting agent created successfully.",
+    "agentRevokeSuccess": "Accounting agent revoked successfully.",
+    "syncRequestSuccess": "Accounting synchronization requested successfully.",
+    "syncListSuccess": "Accounting synchronizations retrieved successfully.",
+    "syncGetSuccess": "Accounting synchronization details retrieved successfully.",
+    "auditSuccess": "Accounting audit logs retrieved successfully.",
+    "jobListSuccess": "Accounting jobs retrieved successfully.",
+    "jobRetrySuccess": "Accounting job queued for retry successfully.",
+    "jobResolveSuccess": "Accounting job resolved successfully.",
+    "diagnosticSuccess": "Accounting diagnostic job queued successfully."
   }
 }

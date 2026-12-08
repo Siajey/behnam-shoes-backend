@@ -142,3 +142,7 @@ export interface IListJobs {
         orderId?: string
     }, query: PageQuery): Promise<Paged<AccountingJob>>
 }
+
+export interface IWatchAgents {
+    execute(): Promise<void>
+}

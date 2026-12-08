@@ -169,7 +169,7 @@ export default class AdminAccountingController {
             messageObj: {message: 'common.accounting.jobListSuccess'},
             code: 'ACCOUNTING_JOB_LIST_SUCCESS',
             path: '/admin/accounting/jobs',
-            data: P.paged(await this.listJobs.execute({status: query.status, type: query.type}, query), query, P.job),
+            data: P.paged(await this.listJobs.execute({status: query.status, type: query.type,orderId: query.orderId}, query), query, P.job),
         })
     }
 
