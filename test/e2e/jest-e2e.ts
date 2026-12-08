@@ -5,8 +5,8 @@ const config: Config = {
   setupFilesAfterEnv: ['<rootDir>/test/e2e/setup/setup.ts'],
   rootDir: '../..',
   // testRegex: 'cache-session.e2e-spec.ts$',
-  //   testRegex: 'stories.*\\.e2e-spec\\.ts$',
-    testRegex: 'product/admin-variant-manage.e2e-spec.ts$',
+    testRegex: 'accounting.*\\.e2e-spec\\.ts$',
+    // testRegex: 'accounting/accounting-sync.e2e-spec.ts$',
     transform: {
     '^.+\\.ts$': [
       'ts-jest',

@@ -6,6 +6,20 @@ export interface UpsertVariantsFromExternalCommand {
     source: string
     items: ExternalVariantInput[]
 }
+export interface VariantSnapshotView {
+    price: number
+    stock: number
+    isActive: boolean
+    title: string
+}
+
+export interface VariantChange {
+    externalId: string
+    sku: string
+    kind: 'created' | 'updated' | 'rejected'
+    before: VariantSnapshotView | null
+    after: VariantSnapshotView | null
+}
 
 export interface UpsertVariantsResult {
     created: number
@@ -14,16 +28,23 @@ export interface UpsertVariantsResult {
     overridden: number
     rejectedExternalIds: string[]
     unpublishedProductIds: string[]
+    changes: VariantChange[]
+}
+
+export interface DeactivatedVariantItem {
+    externalId: string
+    sku: string
+}
+
+export interface DeactivateMissingVariantsResult {
+    deactivated: number
+    deactivatedItems: DeactivatedVariantItem[]
+    unpublishedProductIds: string[]
 }
 
 export interface DeactivateMissingVariantsCommand {
     source: string
     presentExternalIds: string[]
-}
-
-export interface DeactivateMissingVariantsResult {
-    deactivated: number
-    unpublishedProductIds: string[]
 }
 
 export interface IUpsertVariantsFromExternal {
