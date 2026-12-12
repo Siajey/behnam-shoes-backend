@@ -291,7 +291,7 @@ describe('ZibalGateway (integration)', () => {
         details: {
           gateway: 'zibal',
           stage: 'verify',
-          code: "testRegex: '\\\\.integration\\\\.spec\\\\.ts$',",
+          code: 'invalid_response',
         },
       })
 
