@@ -15,8 +15,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
+    env:
+      NODE_ENV: test
+      PORT: 3000
+      FRONTEND_URL_DEV: http://localhost:3001
+      FRONTEND_URL: https://behnam-shoes.com
+
+      DB: pglite
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_NAME: behnam_shoes_test
+      DB_APP_USERNAME: postgres
+      DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+      DB_PATH: ":memory:"
+
+      REDIS_URL: redis://localhost:6379
+
+      # Add the remaining non-sensitive environment variables here.
+
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -28,11 +46,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build application
+      - name: Build
         run: npm run build
 
-      - name: Run E2E tests
+      - name: E2E tests
         run: npm run test:e2e
 
-      - name: Run integration tests
+      - name: Integration tests
         run: npm run test:integration

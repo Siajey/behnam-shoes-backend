@@ -427,7 +427,7 @@ describe('Admin variants: manual variants and emergency edits (e2e)', () => {
     it('walks pages without gaps or duplicates', async () => {
       const full = (await list({ q: `T${tag}` })).map((i) => i.id)
 
-      const pages = await walkPages(admin, '/admin/variants', { q: `T${tag}`, pageSize: 2 }, 20)
+      const pages = await walkPages(admin, '/admin/variants', { q: `T${tag}`, pageSize: 2 })
 
       expect(pages.flatMap((p) => p.items.map((i: any) => i.id))).toEqual(full)
       expect(pages[pages.length - 1].nextCursor).toBeNull()

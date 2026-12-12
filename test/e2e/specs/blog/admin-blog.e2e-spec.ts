@@ -955,7 +955,7 @@ describe('Admin blog (e2e)', () => {
       const created = await Promise.all(Array.from({ length: 7 }, () => createPost(admin)))
       const full = (await list()).map((i) => i.id)
 
-      const pages = await walkPages(admin, '/admin/blog/posts', { pageSize: 3 }, 20)
+      const pages = await walkPages(admin, '/admin/blog/posts', { pageSize: 3 })
 
       const walked = pages.flatMap((p) => p.items.map((i: any) => i.id))
       expect(walked).toEqual(full)

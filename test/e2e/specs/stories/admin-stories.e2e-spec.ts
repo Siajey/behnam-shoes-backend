@@ -4,34 +4,34 @@ import { UserRole } from '@api/users/domain'
 
 import { TestContext, testContextE2e } from '../test-context.e2e'
 import {
-  AR_NAME,
-  Api,
-  FA_NAME,
-  UserSession,
   anonymousApi,
+  Api,
   apiWithoutCsrf,
+  AR_NAME,
   createUserSession,
   expectError,
   expectOk,
   expectValidationError,
+  FA_NAME,
   omit,
   qs,
   randomId,
   sleep,
+  UserSession,
   walkPages,
 } from '../../util/test.util'
 import { cdnUrl, fakeFileStorage } from '../../util/fake-file-storage'
 import {
+  adminStory,
   DAY,
   HOUR,
-  MB,
-  UPLOAD_URL,
-  adminStory,
   iso,
+  MB,
   postStory,
   publicStories,
   storyBody,
   storyTracker,
+  UPLOAD_URL,
   uploadStoryImage,
 } from './stories-test.util'
 
@@ -724,13 +724,8 @@ describe('Admin stories (e2e)', () => {
       const full = (await list()).map((i) => i.id)
       const hiddenOnly = (await list({ status: 'hidden' })).map((i) => i.id)
 
-      const pages = await walkPages(admin, '/admin/stories', { pageSize: 2 }, 20)
-      const filtered = await walkPages(
-        admin,
-        '/admin/stories',
-        { pageSize: 1, status: 'hidden' },
-        20,
-      )
+      const pages = await walkPages(admin, '/admin/stories', { pageSize: 2 })
+      const filtered = await walkPages(admin, '/admin/stories', { pageSize: 1, status: 'hidden' })
 
       expect(pages.flatMap((p) => p.items.map((i: any) => i.id))).toEqual(full)
       expect(pages[pages.length - 1].nextCursor).toBeNull()
@@ -742,7 +737,7 @@ describe('Admin stories (e2e)', () => {
       await Promise.all(Array.from({ length: 8 }, () => stories.createWithKey(image.key)))
       const full = (await list()).map((i) => i.id)
 
-      const pages = await walkPages(admin, '/admin/stories', { pageSize: 3 }, 20)
+      const pages = await walkPages(admin, '/admin/stories', { pageSize: 3 })
 
       const walked = pages.flatMap((p) => p.items.map((i: any) => i.id))
       expect(walked).toEqual(full)
@@ -846,12 +841,7 @@ describe('Admin stories (e2e)', () => {
         await sleep(8)
       }
 
-      const pages = await walkPages(
-        admin,
-        `/admin/stories/${story.id}/viewers`,
-        { pageSize: 2 },
-        10,
-      )
+      const pages = await walkPages(admin, `/admin/stories/${story.id}/viewers`, { pageSize: 2 })
 
       expect(pages.flatMap((p) => p.items.map((i: any) => i.userId))).toEqual(
         [...users].reverse().map((u) => u.userId),
