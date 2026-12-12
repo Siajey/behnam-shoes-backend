@@ -2,10 +2,10 @@ import { ConfigProvider } from '@common/configuration'
 
 import { SecretType } from './secret-type'
 
-const APP_NAME = process.env.APP_NAME || ''
 export const getVerificationSecrets = (config: ConfigProvider, type: SecretType): string[] => {
+  const prefix = process.env.NODE_ENV === 'production' ? `${process.env.APP_NAME}_` : ''
   return [
-    config.get(`${APP_NAME}_${type}_CURRENT`),
-    config.getOptional(`${APP_NAME}_${type}_PREVIOUS`),
+    config.get(`${prefix}${type}_CURRENT`),
+    config.getOptional(`${prefix}${type}_PREVIOUS`),
   ].filter((secret): secret is string => Boolean(secret))
 }
