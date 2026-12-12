@@ -3,8 +3,7 @@ import { Config } from 'jest'
 const config: Config = {
   moduleFileExtensions: ['js', 'json', 'ts'],
   rootDir: '../..',
-  testRegex: '(^|/)[^/]+\\.integration\\.spec.ts',
-
+  testRegex: '(^|/)[^/]*\\.integration-spec\\.ts$',
   setupFiles: ['<rootDir>/test/integration/setup/setup-env.ts'],
 
   transform: {
