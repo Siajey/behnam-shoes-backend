@@ -31,6 +31,9 @@ jobs:
       SESSION_SALT: '!)mzOzoT#W58U=T['
       SESSION_SECRET_CURRENT: 8f442182770304d081633ffa77db77280de83401606e2b0929ff872f8f7a7416
 
+      COMPANY_NAME: Behnam_Shoes
+      COMPANY_EMAIL: behnam-shoes@gmail.com
+
       SITE_URL: 'localhost:3000'
       DB: pglite
       DB_HOST: 127.0.0.1
