@@ -1,1 +1,1 @@
-export * from "./discount-product-pricing.adapter";
+export * from './discount-product-pricing.adapter'

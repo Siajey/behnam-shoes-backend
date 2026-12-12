@@ -5,7 +5,7 @@ import { User } from '@api/users/domain'
 import { SuccessResponse } from '@common/api'
 import { AdminOnly, AdminWriteOnly, ReqUser } from '@common/decorator'
 import { GET_PRODUCT_ATTRIBUTES, SET_PRODUCT_ATTRIBUTES } from '@common/di'
-import { uuidSchema,ZodValidationPipe } from '@common/validations'
+import { uuidSchema, ZodValidationPipe } from '@common/validations'
 
 import { SetProductAttributesBody, SetProductAttributesSchema } from '../../dtos'
 import { AttributePresenter } from '../../presenters'
@@ -38,7 +38,10 @@ export default class AdminProductAttributeController {
     @Body(new ZodValidationPipe(SetProductAttributesSchema)) body: SetProductAttributesBody,
     @ReqUser() user: User,
   ) {
-    const attributes = await this.setAttributes.execute({ productId: id, values: body.values }, user.id)
+    const attributes = await this.setAttributes.execute(
+      { productId: id, values: body.values },
+      user.id,
+    )
     return new SuccessResponse({
       messageObj: { message: 'common.product.attributesUpdateSuccess' },
       code: 'PRODUCT_ATTRIBUTES_UPDATE_SUCCESS',

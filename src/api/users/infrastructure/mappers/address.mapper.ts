@@ -1,8 +1,4 @@
-import {
-  Address,
-  CreateAddressInput,
-  UpdateAddressInput,
-} from '@api/users/domain'
+import { Address, CreateAddressInput, UpdateAddressInput } from '@api/users/domain'
 import { stripUndefined } from '@common/util'
 
 import { AddressRow, NewAddressRow } from '../models/address.model'

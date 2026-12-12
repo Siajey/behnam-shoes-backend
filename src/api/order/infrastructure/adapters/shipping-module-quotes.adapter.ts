@@ -3,7 +3,9 @@ import { Inject, Injectable } from '@nestjs/common'
 import { IQuoteShipping } from '@api/shipping/application'
 import { QUOTE_SHIPPING } from '@common/di'
 import {
-  IOrderShippingQuotes, ShippingQuoteRequest, ShippingQuoteResult,
+  IOrderShippingQuotes,
+  ShippingQuoteRequest,
+  ShippingQuoteResult,
 } from '@api/order/application'
 
 @Injectable()

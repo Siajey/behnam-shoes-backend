@@ -1,3 +1,3 @@
 export const createPaymentDescription = (orderNumber: number | null) => {
-    return `سفارش شماره ${orderNumber ?? ''}`.trim()
+  return `سفارش شماره ${orderNumber ?? ''}`.trim()
 }

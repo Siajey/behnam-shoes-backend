@@ -1,16 +1,18 @@
 import { Inject, Injectable } from '@nestjs/common'
-import {
-    and, arrayContains, desc, eq, ilike, lt, lte, ne, or, sql, SQL,
-} from 'drizzle-orm'
+import { and, arrayContains, desc, eq, ilike, lt, lte, ne, or, sql, SQL } from 'drizzle-orm'
 
-import {  Database } from '@common/db'
+import { Database } from '@common/db'
 import { DATABASE } from '@common/di'
 import {
-    AdminPostQuery, BlogPost, BlogPostSummary, BlogSlugTakenError, IBlogPostRepository, PublishedPostQuery,
+  AdminPostQuery,
+  BlogPost,
+  BlogPostSummary,
+  BlogSlugTakenError,
+  IBlogPostRepository,
+  PublishedPostQuery,
 } from '@api/blog/domain'
 
 import * as schema from '../models'
-
 
 import { BlogPostMapper } from '../mappers'
 
@@ -66,7 +68,12 @@ export class BlogPostRepository implements IBlogPostRepository {
   }
 
   async save(post: BlogPost): Promise<void> {
-    const { id, createdAt: _createdAt, createdBy: _createdBy, ...rest } = BlogPostMapper.toPersistence(post)
+    const {
+      id,
+      createdAt: _createdAt,
+      createdBy: _createdBy,
+      ...rest
+    } = BlogPostMapper.toPersistence(post)
     try {
       await this.db
         .insert(p)

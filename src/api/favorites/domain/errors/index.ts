@@ -1,1 +1,1 @@
-export * from "./favorite.errors";
+export * from './favorite.errors'

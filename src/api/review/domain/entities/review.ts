@@ -69,24 +69,52 @@ export class Review {
     return new Review(props)
   }
 
-  get id() { return this.props.id }
-  get productId() { return this.props.productId }
-  get userId() { return this.props.userId }
-  get rating() { return this.props.rating }
-  get comment() { return this.props.comment }
-  get displayName() { return this.props.displayName }
-  get isVerifiedPurchase() { return this.props.isVerifiedPurchase }
-  get reply() { return this.props.reply }
-  get version() { return this.props.version }
-  get createdAt() { return this.props.createdAt }
-  get updatedAt() { return this.props.updatedAt }
+  get id() {
+    return this.props.id
+  }
+  get productId() {
+    return this.props.productId
+  }
+  get userId() {
+    return this.props.userId
+  }
+  get rating() {
+    return this.props.rating
+  }
+  get comment() {
+    return this.props.comment
+  }
+  get displayName() {
+    return this.props.displayName
+  }
+  get isVerifiedPurchase() {
+    return this.props.isVerifiedPurchase
+  }
+  get reply() {
+    return this.props.reply
+  }
+  get version() {
+    return this.props.version
+  }
+  get createdAt() {
+    return this.props.createdAt
+  }
+  get updatedAt() {
+    return this.props.updatedAt
+  }
 
-  edit(changes: { rating?: number; comment?: string | null; displayName?: string | null }): boolean {
+  edit(changes: {
+    rating?: number
+    comment?: string | null
+    displayName?: string | null
+  }): boolean {
     const ratingChanged = changes.rating !== undefined && changes.rating !== this.props.rating
 
     if (changes.rating !== undefined) this.props.rating = validRating(changes.rating)
-    if (changes.comment !== undefined) this.props.comment = cleaned(changes.comment, 2000, 'comment')
-    if (changes.displayName !== undefined) this.props.displayName = cleaned(changes.displayName, 40, 'displayName')
+    if (changes.comment !== undefined)
+      this.props.comment = cleaned(changes.comment, 2000, 'comment')
+    if (changes.displayName !== undefined)
+      this.props.displayName = cleaned(changes.displayName, 40, 'displayName')
     this.props.updatedAt = new Date()
     return ratingChanged
   }

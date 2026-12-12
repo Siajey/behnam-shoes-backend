@@ -1,1 +1,1 @@
-export {default as RefreshProductStatsUseCase} from './refresh-product-stats.usecase'
+export { default as RefreshProductStatsUseCase } from './refresh-product-stats.usecase'

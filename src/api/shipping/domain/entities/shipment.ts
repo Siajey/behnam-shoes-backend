@@ -66,20 +66,48 @@ export class Shipment {
     return new Shipment(props)
   }
 
-  get id() { return this.props.id }
-  get orderId() { return this.props.orderId }
-  get methodCode() { return this.props.methodCode }
-  get carrier() { return this.props.carrier }
-  get trackingCode() { return this.props.trackingCode }
-  get status() { return this.props.status }
-  get events(): readonly ShipmentEvent[] { return this.props.events }
-  get deliveredAt() { return this.props.deliveredAt }
-  get lastCheckedAt() { return this.props.lastCheckedAt }
-  get nextCheckAt() { return this.props.nextCheckAt }
-  get failureCount() { return this.props.failureCount }
-  get version() { return this.props.version }
-  get createdAt() { return this.props.createdAt }
-  get updatedAt() { return this.props.updatedAt }
+  get id() {
+    return this.props.id
+  }
+  get orderId() {
+    return this.props.orderId
+  }
+  get methodCode() {
+    return this.props.methodCode
+  }
+  get carrier() {
+    return this.props.carrier
+  }
+  get trackingCode() {
+    return this.props.trackingCode
+  }
+  get status() {
+    return this.props.status
+  }
+  get events(): readonly ShipmentEvent[] {
+    return this.props.events
+  }
+  get deliveredAt() {
+    return this.props.deliveredAt
+  }
+  get lastCheckedAt() {
+    return this.props.lastCheckedAt
+  }
+  get nextCheckAt() {
+    return this.props.nextCheckAt
+  }
+  get failureCount() {
+    return this.props.failureCount
+  }
+  get version() {
+    return this.props.version
+  }
+  get createdAt() {
+    return this.props.createdAt
+  }
+  get updatedAt() {
+    return this.props.updatedAt
+  }
 
   get isFinal(): boolean {
     return FINAL_TRACKING_STATUSES.includes(this.props.status)

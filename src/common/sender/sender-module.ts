@@ -1,15 +1,16 @@
-import {Module} from '@nestjs/common'
+import { Module } from '@nestjs/common'
 
-import {SMS_SERVICE} from "@common/di";
+import { SMS_SERVICE } from '@common/di'
 
-import {SMSService} from './sms'
+import { SMSService } from './sms'
 
 @Module({
-    providers: [{
-        provide: SMS_SERVICE,
-        useClass: SMSService
-    }],
-    exports: [SMS_SERVICE],
+  providers: [
+    {
+      provide: SMS_SERVICE,
+      useClass: SMSService,
+    },
+  ],
+  exports: [SMS_SERVICE],
 })
-export default class SenderModule {
-}
+export default class SenderModule {}

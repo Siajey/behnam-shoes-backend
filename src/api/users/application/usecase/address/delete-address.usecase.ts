@@ -7,8 +7,7 @@ export class DeleteAddressUseCase implements IDeleteAddress {
   constructor(private readonly addressRepository: IAddressRepository) {}
 
   async execute(userId: string, addressId: string): Promise<void> {
-    if (!isUuid(addressId))
-      throw new ValidationError({ message: 'errors.validation.invalidUuid' })
+    if (!isUuid(addressId)) throw new ValidationError({ message: 'errors.validation.invalidUuid' })
     return this.addressRepository.delete(userId, addressId)
   }
 }

@@ -15,9 +15,7 @@ import { ShippingPresenter } from '../presenters'
 @Controller('shipping')
 @Throttle({ default: { ttl: 60_000, limit: process.env.NODE_ENV === 'production' ? 60 : 10_000 } })
 export default class ShippingController {
-  constructor(
-    @Inject(LIST_SHIPPING_OPTIONS) private readonly listOptions: IListShippingOptions,
-  ) {}
+  constructor(@Inject(LIST_SHIPPING_OPTIONS) private readonly listOptions: IListShippingOptions) {}
 
   @Get('options')
   @UseGuards(JwtSessionGuard)

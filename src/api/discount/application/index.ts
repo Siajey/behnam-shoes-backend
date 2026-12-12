@@ -1,2 +1,2 @@
-export * from "./usecase";
-export * from "./interfaces";
+export * from './usecase'
+export * from './interfaces'

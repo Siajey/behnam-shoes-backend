@@ -23,7 +23,9 @@ export default class ListPublishedPostsUseCase implements IListPublishedPosts {
     return {
       posts,
       nextCursor:
-        rows.length > command.pageSize && last?.publishedAt ? encodeKeysetCursor(last.publishedAt, last.id) : null,
+        rows.length > command.pageSize && last?.publishedAt
+          ? encodeKeysetCursor(last.publishedAt, last.id)
+          : null,
     }
   }
 }

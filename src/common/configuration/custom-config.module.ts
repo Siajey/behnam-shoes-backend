@@ -1,6 +1,5 @@
 import { Global, Module } from '@nestjs/common'
 import { ConfigModule } from '@nestjs/config'
-import { resolve } from 'path'
 
 import { CONFIG_PROVIDER } from '@common/di'
 import { NestConfigProvider } from './nest-config.service'

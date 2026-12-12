@@ -40,7 +40,11 @@ export class OrderPriceChangedError extends ConflictError {
 
 export class OrderCouponInvalidError extends ConflictError {
   constructor(reason: string) {
-    super({ message: 'errors.order.couponInvalid', code: 'ORDER_COUPON_INVALID', details: { reason } })
+    super({
+      message: 'errors.order.couponInvalid',
+      code: 'ORDER_COUPON_INVALID',
+      details: { reason },
+    })
   }
 }
 

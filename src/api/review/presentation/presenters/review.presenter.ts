@@ -28,7 +28,11 @@ export class ReviewPresenter {
       productId: r.productId,
       userId: r.userId,
       reply: r.reply
-        ? { text: r.reply.text, repliedAt: r.reply.repliedAt.toISOString(), repliedBy: r.reply.repliedBy }
+        ? {
+            text: r.reply.text,
+            repliedAt: r.reply.repliedAt.toISOString(),
+            repliedBy: r.reply.repliedBy,
+          }
         : null,
     }
   }

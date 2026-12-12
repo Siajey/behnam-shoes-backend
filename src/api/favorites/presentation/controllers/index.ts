@@ -1,1 +1,1 @@
-export {default as FavoritesController} from "./favorites.controller";
+export { default as FavoritesController } from './favorites.controller'

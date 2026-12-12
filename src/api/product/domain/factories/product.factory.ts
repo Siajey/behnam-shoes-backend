@@ -1,19 +1,13 @@
-import {
-    CreateProductInput,
-    Product,
-} from '../entities'
-import {
-    NewShoeDetails,
-    ShoeProduct
-} from '../child-entities'
+import { CreateProductInput, Product } from '../entities'
+import { NewShoeDetails, ShoeProduct } from '../child-entities'
 
 export type NewProductData = CreateProductInput & {
-    type: 'shoe'
+  type: 'shoe'
 } & NewShoeDetails
 
 export function createProduct(data: NewProductData): Product {
-    switch (data.type) {
-        case 'shoe':
-            return ShoeProduct.create(data)
-    }
+  switch (data.type) {
+    case 'shoe':
+      return ShoeProduct.create(data)
+  }
 }

@@ -1,13 +1,19 @@
 import { AttributeDefinition } from '../entities'
+import { AttributeDefinitionNotFoundError, InvalidAttributeValueError } from '../errors'
 import {
-  AttributeDefinitionNotFoundError, InvalidAttributeValueError,
-} from '../errors'
-import {
-  AttributeValue, AttributeValueInput, MAX_ATTRIBUTE_TEXT_LENGTH, MAX_MULTI_SELECT_OPTIONS,
-  ProductType, ResolvedAttribute, ResolvedOption,
+  AttributeValue,
+  AttributeValueInput,
+  MAX_ATTRIBUTE_TEXT_LENGTH,
+  MAX_MULTI_SELECT_OPTIONS,
+  ProductType,
+  ResolvedAttribute,
+  ResolvedOption,
 } from '../value-objects'
 
-function toValue(definition: AttributeDefinition, raw: AttributeValueInput['value']): AttributeValue {
+function toValue(
+  definition: AttributeDefinition,
+  raw: AttributeValueInput['value'],
+): AttributeValue {
   const bad = (reason: string) => new InvalidAttributeValueError(definition.key, reason)
   const base = { definitionId: definition.id }
 
@@ -27,7 +33,8 @@ function toValue(definition: AttributeDefinition, raw: AttributeValueInput['valu
       return { ...base, type: 'boolean', boolean: raw }
     }
     case 'select': {
-      const option = typeof raw === 'string' ? definition.options.find((o) => o.value === raw) : undefined
+      const option =
+        typeof raw === 'string' ? definition.options.find((o) => o.value === raw) : undefined
       if (!option) throw bad('option')
       return { ...base, type: 'select', optionId: option.id }
     }

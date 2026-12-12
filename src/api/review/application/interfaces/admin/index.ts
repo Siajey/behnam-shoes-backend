@@ -1,1 +1,1 @@
-export * from "./review-admin.interfaces";
+export * from './review-admin.interfaces'

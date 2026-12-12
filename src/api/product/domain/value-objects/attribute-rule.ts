@@ -1,5 +1,5 @@
 export interface AttributeRule {
-    name: string
-    required: boolean
-    validate?: (value: string) => boolean
+  name: string
+  required: boolean
+  validate?: (value: string) => boolean
 }

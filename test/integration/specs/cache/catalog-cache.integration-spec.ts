@@ -1,14 +1,7 @@
 import Keyv from 'keyv'
 import KeyvRedis from '@keyv/redis'
 
-import {
-    afterAll,
-    beforeAll,
-    describe,
-    expect,
-    it,
-    jest,
-} from '@jest/globals'
+import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals'
 
 import { randomUUID } from 'node:crypto'
 
@@ -17,259 +10,215 @@ import { KeyvCache } from '@common/cache'
 import { CatalogCache, CATALOG_CACHE_TTL } from '@api/product/infrastructure'
 
 describe('CatalogCache (Redis integration)', () => {
-    let keyv: Keyv
-    let verificationKeyv: Keyv
+  let keyv: Keyv
+  let verificationKeyv: Keyv
 
-    let catalogCache: CatalogCache
-    let anotherInstanceCatalogCache: CatalogCache
+  let catalogCache: CatalogCache
+  let anotherInstanceCatalogCache: CatalogCache
 
-    const namespace = `test:catalog-cache:${randomUUID()}`
+  const namespace = `test:catalog-cache:${randomUUID()}`
 
-    const logger = {
-        warn: jest.fn(),
-    } as unknown as ILogger
+  const logger = {
+    warn: jest.fn(),
+  } as unknown as ILogger
 
-    beforeAll(() => {
-        const redisUrl = process.env.REDIS_URL
+  beforeAll(() => {
+    const redisUrl = process.env.REDIS_URL
 
-        if (!redisUrl) {
-            throw new Error('REDIS_URL must be configured')
-        }
+    if (!redisUrl) {
+      throw new Error('REDIS_URL must be configured')
+    }
 
-        // First application instance.
-        keyv = new Keyv({
-            store: new KeyvRedis(redisUrl),
-            namespace,
-        })
-
-        // Independent connection simulating another application instance.
-        verificationKeyv = new Keyv({
-            store: new KeyvRedis(redisUrl),
-            namespace,
-        })
-
-        const cache = new KeyvCache(keyv, logger)
-        const anotherInstanceCache = new KeyvCache(verificationKeyv, logger)
-
-        catalogCache = new CatalogCache(cache)
-        anotherInstanceCatalogCache = new CatalogCache(anotherInstanceCache)
+    // First application instance.
+    keyv = new Keyv({
+      store: new KeyvRedis(redisUrl),
+      namespace,
     })
 
-    afterAll(async () => {
-        await Promise.all([
-            keyv.disconnect(),
-            verificationKeyv.disconnect(),
-        ])
+    // Independent connection simulating another application instance.
+    verificationKeyv = new Keyv({
+      store: new KeyvRedis(redisUrl),
+      namespace,
     })
 
-    describe('category tree', () => {
-        it('stores category tree data in Redis', async () => {
-            const parts = ['categories', 'tree', randomUUID()]
+    const cache = new KeyvCache(keyv, logger)
+    const anotherInstanceCache = new KeyvCache(verificationKeyv, logger)
 
-            const version =
-                (await verificationKeyv.get<string>('catalog:version')) ?? '0'
+    catalogCache = new CatalogCache(cache)
+    anotherInstanceCatalogCache = new CatalogCache(anotherInstanceCache)
+  })
 
-            const redisKey = `catalog:${version}:${parts.join(':')}`
+  afterAll(async () => {
+    await Promise.all([keyv.disconnect(), verificationKeyv.disconnect()])
+  })
 
-            const categories = [
-                {
-                    id: 'category-1',
-                    name: 'Shoes',
-                    children: [],
-                },
-            ]
+  describe('category tree', () => {
+    it('stores category tree data in Redis', async () => {
+      const parts = ['categories', 'tree', randomUUID()]
 
-            const loader = jest.fn<() => Promise<typeof categories>>()
-                .mockResolvedValue(categories)
+      const version = (await verificationKeyv.get<string>('catalog:version')) ?? '0'
 
-            const result = await catalogCache.remember(
-                CATALOG_CACHE_TTL.categoryTree,
-                parts,
-                loader,
-            )
+      const redisKey = `catalog:${version}:${parts.join(':')}`
 
-            expect(result).toEqual(categories)
-            expect(loader).toHaveBeenCalledTimes(1)
+      const categories = [
+        {
+          id: 'category-1',
+          name: 'Shoes',
+          children: [],
+        },
+      ]
 
-            // Verify the actual Redis entry using another connection.
-            await expect(
-                verificationKeyv.get(redisKey),
-            ).resolves.toEqual(categories)
-        })
+      const loader = jest.fn<() => Promise<typeof categories>>().mockResolvedValue(categories)
 
-        it('returns cached category tree data across application instances', async () => {
-            const parts = ['categories', 'tree', randomUUID()]
+      const result = await catalogCache.remember(CATALOG_CACHE_TTL.categoryTree, parts, loader)
 
-            const categories = [
-                {
-                    id: 'category-1',
-                    name: 'Shoes',
-                    children: [],
-                },
-            ]
+      expect(result).toEqual(categories)
+      expect(loader).toHaveBeenCalledTimes(1)
 
-            const loader = jest.fn<() => Promise<typeof categories>>()
-                .mockResolvedValue(categories)
-
-            // First instance populates Redis.
-            await catalogCache.remember(
-                CATALOG_CACHE_TTL.categoryTree,
-                parts,
-                loader,
-            )
-
-            // Second instance must retrieve the same data from Redis.
-            const anotherLoader = jest.fn<() => Promise<typeof categories>>()
-                .mockResolvedValue([])
-
-            const result = await anotherInstanceCatalogCache.remember(
-                CATALOG_CACHE_TTL.categoryTree,
-                parts,
-                anotherLoader,
-            )
-
-            expect(result).toEqual(categories)
-            expect(anotherLoader).not.toHaveBeenCalled()
-        })
+      // Verify the actual Redis entry using another connection.
+      await expect(verificationKeyv.get(redisKey)).resolves.toEqual(categories)
     })
 
-    describe('catalog filters', () => {
-        it('stores catalog filters in Redis', async () => {
-            const parts = ['filters', randomUUID()]
+    it('returns cached category tree data across application instances', async () => {
+      const parts = ['categories', 'tree', randomUUID()]
 
-            const version =
-                (await verificationKeyv.get<string>('catalog:version')) ?? '0'
+      const categories = [
+        {
+          id: 'category-1',
+          name: 'Shoes',
+          children: [],
+        },
+      ]
 
-            const redisKey = `catalog:${version}:${parts.join(':')}`
+      const loader = jest.fn<() => Promise<typeof categories>>().mockResolvedValue(categories)
 
-            const filters = {
-                brands: ['brand-1', 'brand-2'],
-                categories: ['category-1', 'category-2'],
-            }
+      // First instance populates Redis.
+      await catalogCache.remember(CATALOG_CACHE_TTL.categoryTree, parts, loader)
 
-            const loader = jest.fn<() => Promise<typeof filters>>()
-                .mockResolvedValue(filters)
+      // Second instance must retrieve the same data from Redis.
+      const anotherLoader = jest.fn<() => Promise<typeof categories>>().mockResolvedValue([])
 
-            const result = await catalogCache.remember(
-                CATALOG_CACHE_TTL.filters,
-                parts,
-                loader,
-            )
+      const result = await anotherInstanceCatalogCache.remember(
+        CATALOG_CACHE_TTL.categoryTree,
+        parts,
+        anotherLoader,
+      )
 
-            expect(result).toEqual(filters)
+      expect(result).toEqual(categories)
+      expect(anotherLoader).not.toHaveBeenCalled()
+    })
+  })
 
-            await expect(
-                verificationKeyv.get(redisKey),
-            ).resolves.toEqual(filters)
-        })
+  describe('catalog filters', () => {
+    it('stores catalog filters in Redis', async () => {
+      const parts = ['filters', randomUUID()]
 
-        it('returns cached filters without executing the loader again', async () => {
-            const parts = ['filters', randomUUID()]
+      const version = (await verificationKeyv.get<string>('catalog:version')) ?? '0'
 
-            const filters = {
-                brands: ['brand-1'],
-                categories: ['category-1'],
-            }
+      const redisKey = `catalog:${version}:${parts.join(':')}`
 
-            const firstLoader = jest.fn<() => Promise<typeof filters>>()
-                .mockResolvedValue(filters)
+      const filters = {
+        brands: ['brand-1', 'brand-2'],
+        categories: ['category-1', 'category-2'],
+      }
 
-            await catalogCache.remember(
-                CATALOG_CACHE_TTL.filters,
-                parts,
-                firstLoader,
-            )
+      const loader = jest.fn<() => Promise<typeof filters>>().mockResolvedValue(filters)
 
-            const secondLoader = jest.fn<() => Promise<typeof filters>>()
-                .mockResolvedValue({
-                    brands: [],
-                    categories: [],
-                })
+      const result = await catalogCache.remember(CATALOG_CACHE_TTL.filters, parts, loader)
 
-            const result = await anotherInstanceCatalogCache.remember(
-                CATALOG_CACHE_TTL.filters,
-                parts,
-                secondLoader,
-            )
+      expect(result).toEqual(filters)
 
-            expect(result).toEqual(filters)
-            expect(secondLoader).not.toHaveBeenCalled()
-        })
+      await expect(verificationKeyv.get(redisKey)).resolves.toEqual(filters)
     })
 
-    describe('invalidation', () => {
-        it('invalidates previous catalog entries by changing the version', async () => {
-            const parts = ['categories', 'tree', randomUUID()]
+    it('returns cached filters without executing the loader again', async () => {
+      const parts = ['filters', randomUUID()]
 
-            const oldCategories = [{ id: 'category-1', name: 'Old' }]
-            const newCategories = [{ id: 'category-1', name: 'Updated' }]
+      const filters = {
+        brands: ['brand-1'],
+        categories: ['category-1'],
+      }
 
-            const firstLoader = jest.fn<() => Promise<typeof oldCategories>>()
-                .mockResolvedValue(oldCategories)
+      const firstLoader = jest.fn<() => Promise<typeof filters>>().mockResolvedValue(filters)
 
-            // Populate the old version.
-            await catalogCache.remember(
-                CATALOG_CACHE_TTL.categoryTree,
-                parts,
-                firstLoader,
-            )
+      await catalogCache.remember(CATALOG_CACHE_TTL.filters, parts, firstLoader)
 
-            const oldVersion =
-                (await verificationKeyv.get<string>('catalog:version')) ?? '0'
+      const secondLoader = jest.fn<() => Promise<typeof filters>>().mockResolvedValue({
+        brands: [],
+        categories: [],
+      })
 
-            // Invalidate all catalog cache entries.
-            await catalogCache.invalidate()
+      const result = await anotherInstanceCatalogCache.remember(
+        CATALOG_CACHE_TTL.filters,
+        parts,
+        secondLoader,
+      )
 
-            const newVersion =
-                await verificationKeyv.get<string>('catalog:version')
-
-            expect(newVersion).toBeDefined()
-            expect(newVersion).not.toBe(oldVersion)
-
-            // The next request must use the new version.
-            const secondLoader = jest.fn<() => Promise<typeof newCategories>>()
-                .mockResolvedValue(newCategories)
-
-            const result = await anotherInstanceCatalogCache.remember(
-                CATALOG_CACHE_TTL.categoryTree,
-                parts,
-                secondLoader,
-            )
-
-            expect(result).toEqual(newCategories)
-            expect(secondLoader).toHaveBeenCalledTimes(1)
-        })
+      expect(result).toEqual(filters)
+      expect(secondLoader).not.toHaveBeenCalled()
     })
+  })
 
-    describe('expiration', () => {
-        it('expires catalog entries after their TTL', async () => {
-            const parts = ['filters', randomUUID()]
+  describe('invalidation', () => {
+    it('invalidates previous catalog entries by changing the version', async () => {
+      const parts = ['categories', 'tree', randomUUID()]
 
-            const version =
-                (await verificationKeyv.get<string>('catalog:version')) ?? '0'
+      const oldCategories = [{ id: 'category-1', name: 'Old' }]
+      const newCategories = [{ id: 'category-1', name: 'Updated' }]
 
-            const redisKey = `catalog:${version}:${parts.join(':')}`
+      const firstLoader = jest
+        .fn<() => Promise<typeof oldCategories>>()
+        .mockResolvedValue(oldCategories)
 
-            const filters = {
-                brands: ['brand-1'],
-                categories: ['category-1'],
-            }
+      // Populate the old version.
+      await catalogCache.remember(CATALOG_CACHE_TTL.categoryTree, parts, firstLoader)
 
-            await catalogCache.remember(
-                1,
-                parts,
-                async () => filters,
-            )
+      const oldVersion = (await verificationKeyv.get<string>('catalog:version')) ?? '0'
 
-            await expect(
-                verificationKeyv.get(redisKey),
-            ).resolves.toEqual(filters)
+      // Invalidate all catalog cache entries.
+      await catalogCache.invalidate()
 
-            await new Promise((resolve) => setTimeout(resolve, 1200))
+      const newVersion = await verificationKeyv.get<string>('catalog:version')
 
-            await expect(
-                verificationKeyv.get(redisKey),
-            ).resolves.toBeUndefined()
-        })
+      expect(newVersion).toBeDefined()
+      expect(newVersion).not.toBe(oldVersion)
+
+      // The next request must use the new version.
+      const secondLoader = jest
+        .fn<() => Promise<typeof newCategories>>()
+        .mockResolvedValue(newCategories)
+
+      const result = await anotherInstanceCatalogCache.remember(
+        CATALOG_CACHE_TTL.categoryTree,
+        parts,
+        secondLoader,
+      )
+
+      expect(result).toEqual(newCategories)
+      expect(secondLoader).toHaveBeenCalledTimes(1)
     })
+  })
+
+  describe('expiration', () => {
+    it('expires catalog entries after their TTL', async () => {
+      const parts = ['filters', randomUUID()]
+
+      const version = (await verificationKeyv.get<string>('catalog:version')) ?? '0'
+
+      const redisKey = `catalog:${version}:${parts.join(':')}`
+
+      const filters = {
+        brands: ['brand-1'],
+        categories: ['category-1'],
+      }
+
+      await catalogCache.remember(1, parts, async () => filters)
+
+      await expect(verificationKeyv.get(redisKey)).resolves.toEqual(filters)
+
+      await new Promise((resolve) => setTimeout(resolve, 1200))
+
+      await expect(verificationKeyv.get(redisKey)).resolves.toBeUndefined()
+    })
+  })
 })

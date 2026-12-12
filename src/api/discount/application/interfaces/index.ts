@@ -1,2 +1,2 @@
-export * from "./admin";
-export * from "./system";
+export * from './admin'
+export * from './system'

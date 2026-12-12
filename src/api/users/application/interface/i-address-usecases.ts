@@ -1,8 +1,4 @@
-import {
-  Address,
-  CreateAddressInput,
-  UpdateAddressInput,
-} from '@api/users/domain'
+import { Address, CreateAddressInput, UpdateAddressInput } from '@api/users/domain'
 
 export interface IGetMyAddresses {
   execute(userId: string): Promise<Address[]>
@@ -13,11 +9,7 @@ export interface ICreateAddress {
 }
 
 export interface IUpdateAddress {
-  execute(
-    userId: string,
-    addressId: string,
-    input: UpdateAddressInput,
-  ): Promise<Address>
+  execute(userId: string, addressId: string, input: UpdateAddressInput): Promise<Address>
 }
 
 export interface ISetDefaultAddress {

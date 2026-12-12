@@ -1,11 +1,12 @@
 import {
-  IShippingMethodRepository, normalizePlace, ShippingOption, ShippingQuoteUnavailableError,
+  IShippingMethodRepository,
+  normalizePlace,
+  ShippingOption,
+  ShippingQuoteUnavailableError,
 } from '@api/shipping/domain'
 
 import { IListShippingOptions, ListShippingOptionsCommand } from '../../interfaces/public'
-import {
-  ICheckoutParcels, IParcelEstimator, IShippingDestinations,
-} from '../../ports'
+import { ICheckoutParcels, IParcelEstimator, IShippingDestinations } from '../../ports'
 import { ShippingQuoter } from '../../services'
 
 export default class ListShippingOptionsUseCase implements IListShippingOptions {

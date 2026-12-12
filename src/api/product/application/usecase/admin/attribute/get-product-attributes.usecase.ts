@@ -1,6 +1,9 @@
 import {
-  IAttributeDefinitionRepository, IProductAttributeRepository, IProductRepository,
-  ProductNotFoundError, ResolvedAttribute,
+  IAttributeDefinitionRepository,
+  IProductAttributeRepository,
+  IProductRepository,
+  ProductNotFoundError,
+  ResolvedAttribute,
 } from '@api/product/domain'
 
 import { resolveProductAttributes } from '../../../helpers'
@@ -14,7 +17,8 @@ export default class GetProductAttributesUseCase implements IGetProductAttribute
   ) {}
 
   async execute(productId: string): Promise<ResolvedAttribute[]> {
-    if (!(await this.products.findById(productId))) throw new ProductNotFoundError({ id: productId })
+    if (!(await this.products.findById(productId)))
+      throw new ProductNotFoundError({ id: productId })
     return resolveProductAttributes(this.definitions, this.values, productId, false)
   }
 }

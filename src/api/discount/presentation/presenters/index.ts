@@ -1,1 +1,1 @@
-export * from "./discount.presenter";
+export * from './discount.presenter'

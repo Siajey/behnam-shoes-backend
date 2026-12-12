@@ -1,1 +1,1 @@
-export * from "./favorite.interface";
+export * from './favorite.interface'

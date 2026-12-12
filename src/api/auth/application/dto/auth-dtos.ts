@@ -4,15 +4,15 @@ export interface RefreshTokenBody {
 }
 
 export interface VerifyUserBody {
-    phoneNumber: string
-    otp: string
+  phoneNumber: string
+  otp: string
 }
 
 export interface OtpCredentialBody {
-    phoneNumber: string
+  phoneNumber: string
 }
 
 export interface LoginBody {
-    loginMethod: string
-    credentials: OtpCredentialBody
+  loginMethod: string
+  credentials: OtpCredentialBody
 }

@@ -1,5 +1,7 @@
 import {
-  IShippingMethodRepository, ShippingMethod, ShippingMethodNotFoundError,
+  IShippingMethodRepository,
+  ShippingMethod,
+  ShippingMethodNotFoundError,
 } from '@api/shipping/domain'
 
 import { IGetShippingMethod } from '../../interfaces/admin'

@@ -38,7 +38,10 @@ export const AdminListReviewsQuerySchema = z.object({
   ...pagination,
   productId: uuidSchema.optional(),
   rating: z.coerce.number(invalid).int(invalid).min(1, invalid).max(5, invalid).optional(),
-  hasReply: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
+  hasReply: z
+    .enum(['true', 'false'])
+    .transform((v) => v === 'true')
+    .optional(),
 })
 export type AdminListReviewsQuery = z.infer<typeof AdminListReviewsQuerySchema>
 

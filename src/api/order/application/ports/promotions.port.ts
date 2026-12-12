@@ -21,8 +21,17 @@ export interface PromotionResult {
 }
 
 export interface IOrderPromotions {
-  price(input: { userId: string; lines: PromotionLine[]; couponCode: string | null }): Promise<PromotionResult>
-  reserveCoupon(input: { couponId: string; userId: string; orderId: string; discountAmount: number }): Promise<void>
+  price(input: {
+    userId: string
+    lines: PromotionLine[]
+    couponCode: string | null
+  }): Promise<PromotionResult>
+  reserveCoupon(input: {
+    couponId: string
+    userId: string
+    orderId: string
+    discountAmount: number
+  }): Promise<void>
   commitCoupon(orderId: string): Promise<void>
   releaseCoupon(orderId: string): Promise<void>
 }

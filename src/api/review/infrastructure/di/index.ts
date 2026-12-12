@@ -1,1 +1,1 @@
-export * from "./review.providers";
+export * from './review.providers'

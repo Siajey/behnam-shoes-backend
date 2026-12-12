@@ -1,4 +1,4 @@
-import {RatingSummary, Review, ReviewPageRow} from '@api/review/domain'
+import { RatingSummary, Review } from '@api/review/domain'
 
 export interface CreateReviewCommand {
   productId: string

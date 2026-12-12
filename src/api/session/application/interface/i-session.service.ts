@@ -2,8 +2,8 @@ import { CookieModel } from '@common/api'
 
 export interface ISessionService {
   generateAuthSession(identifier: string): Promise<{
-      cookies: CookieModel[],
-      csrfToken: string
+    cookies: CookieModel[]
+    csrfToken: string
   }>
 
   generateAuthCookies(
@@ -27,10 +27,7 @@ export interface ISessionService {
     csrfToken: string
   }
 
-  generateCsrfCookie(
-    isProd: boolean,
-    csrfSecret: string,
-  ): CookieModel
+  generateCsrfCookie(isProd: boolean, csrfSecret: string): CookieModel
 
   clearCookies(): CookieModel[]
 }

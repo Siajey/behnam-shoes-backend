@@ -1,5 +1,7 @@
 import {
-  IShippingMethodRepository, ShippingCarrierNotSupportedError, ShippingMethod,
+  IShippingMethodRepository,
+  ShippingCarrierNotSupportedError,
+  ShippingMethod,
   ShippingMethodNotFoundError,
 } from '@api/shipping/domain'
 import { ILogger } from '@common/logger'
@@ -20,7 +22,8 @@ export default class EditShippingMethodUseCase implements IEditShippingMethod {
 
     const { id: _id, ...changes } = command
     method.update(changes)
-    if (!this.carriers.has(method.carrier)) throw new ShippingCarrierNotSupportedError(method.carrier)
+    if (!this.carriers.has(method.carrier))
+      throw new ShippingCarrierNotSupportedError(method.carrier)
 
     await this.methods.save(method)
 

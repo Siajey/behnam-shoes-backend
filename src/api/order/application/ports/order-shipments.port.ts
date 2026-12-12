@@ -10,7 +10,11 @@ export interface OrderShipmentInfo {
 }
 
 export interface IOrderShipments {
-  register(input: { orderId: string; methodCode: string; trackingCode: string }): Promise<OrderShipmentInfo>
+  register(input: {
+    orderId: string
+    methodCode: string
+    trackingCode: string
+  }): Promise<OrderShipmentInfo>
   findByOrderIds(orderIds: string[]): Promise<OrderShipmentInfo[]>
   listDeliveredOrderIds(since: Date, limit: number): Promise<string[]>
 }

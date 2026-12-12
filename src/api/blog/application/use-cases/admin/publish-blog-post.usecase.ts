@@ -9,7 +9,10 @@ export default class PublishBlogPostUseCase implements IPublishBlogPost {
     private readonly logger: ILogger,
   ) {}
 
-  async execute(command: { postId: string; publishedAt?: Date }, actorId: string): Promise<BlogPost> {
+  async execute(
+    command: { postId: string; publishedAt?: Date },
+    actorId: string,
+  ): Promise<BlogPost> {
     const post = await this.posts.findById(command.postId)
     if (!post) throw new BlogPostNotFoundError({ postId: command.postId })
 

@@ -1,4 +1,4 @@
 export interface ProductFavoriteCount {
-    productId: string;
-    count: number
+  productId: string
+  count: number
 }
