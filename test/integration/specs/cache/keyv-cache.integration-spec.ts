@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto'
 
 import { ILogger } from '@common/logger'
 import { KeyvCache } from '@common/cache'
+import { PassThroughCircuitBreakerFactory } from '@common/resilience'
 
 describe('KeyvCache (integration)', () => {
   let keyv: Keyv
@@ -27,7 +28,17 @@ describe('KeyvCache (integration)', () => {
       namespace: 'test:keyv-cache',
     })
 
-    cache = new KeyvCache(keyv, logger)
+    cache = new KeyvCache(
+      keyv,
+      new PassThroughCircuitBreakerFactory().create({
+        name: 'keyv-cache',
+        isFailure: () => false,
+        volumeThreshold: 3,
+        rollingWindowMs: 60_000,
+        resetTimeoutMs: 30_000,
+      }),
+      logger,
+    )
   })
 
   afterAll(async () => {

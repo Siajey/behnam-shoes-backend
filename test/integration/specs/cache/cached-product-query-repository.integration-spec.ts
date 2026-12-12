@@ -11,6 +11,7 @@ import { KeyvCache } from '@common/cache'
 import { CatalogFilters, IProductQueryRepository, ProductStatus } from '@api/product/domain'
 
 import { CachedProductQueryRepository, CatalogCache } from '@api/product/infrastructure'
+import { PassThroughCircuitBreakerFactory } from '@common/resilience'
 
 const REDIS_URL = process.env.REDIS_URL ?? 'redis://localhost:6379'
 
@@ -120,8 +121,28 @@ describe('CachedProductQueryRepository (Redis integration)', () => {
       verificationKeyv.get('__connection_test__'),
     ])
 
-    cache = new KeyvCache(keyv, logger)
-    verificationCache = new KeyvCache(verificationKeyv, logger)
+    cache = new KeyvCache(
+      keyv,
+      new PassThroughCircuitBreakerFactory().create({
+        name: 'keyv-cache',
+        isFailure: () => false,
+        volumeThreshold: 3,
+        rollingWindowMs: 60_000,
+        resetTimeoutMs: 30_000,
+      }),
+      logger,
+    )
+    verificationCache = new KeyvCache(
+      verificationKeyv,
+      new PassThroughCircuitBreakerFactory().create({
+        name: 'keyv-cache',
+        isFailure: () => false,
+        volumeThreshold: 3,
+        rollingWindowMs: 60_000,
+        resetTimeoutMs: 30_000,
+      }),
+      logger,
+    )
 
     catalogCache = new CatalogCache(cache)
     verificationCatalogCache = new CatalogCache(verificationCache)

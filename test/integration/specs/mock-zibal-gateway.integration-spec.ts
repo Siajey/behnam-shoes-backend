@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 
 import { ConfigProvider } from '@common/configuration'
 import { ZibalGateway } from '@api/payment/infrastructure/gateways'
+import { PassThroughCircuitBreakerFactory } from '@common/resilience'
 
 interface CapturedRequest {
   method?: string
@@ -62,7 +63,7 @@ describe('ZibalGateway (integration)', () => {
     const { port } = server.address() as AddressInfo
     baseUrl = `http://127.0.0.1:${port}`
     configValues.ZIBAL_BASE_URL = baseUrl
-    gateway = new ZibalGateway(config)
+    gateway = new ZibalGateway(config, new PassThroughCircuitBreakerFactory())
   })
 
   beforeEach(() => {

@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from '@jest/globals'
 
 import { ConfigProvider } from '@common/configuration'
 import { ZibalGateway } from '@api/payment/infrastructure/gateways'
+import { PassThroughCircuitBreakerFactory } from '@common/resilience'
 
 const ENABLE_LIVE_TEST = process.env.ZIBAL_LIVE_TEST === '1'
 
@@ -50,7 +51,7 @@ sandboxDescribe('Zibal Sandbox (real HTTP)', () => {
       throw new Error('ZIBAL_TEST_CALLBACK_URL must use HTTPS.')
     }
 
-    gateway = new ZibalGateway(config)
+    gateway = new ZibalGateway(config,new PassThroughCircuitBreakerFactory())
   })
 
   it(

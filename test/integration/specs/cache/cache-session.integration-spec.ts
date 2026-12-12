@@ -10,6 +10,7 @@ import { ILogger } from '@common/logger'
 import { User, UserRole, UserStatus } from '@api/users/domain'
 import { SessionCacheService } from '@api/session/application'
 import { UserSessionCacheRepository } from '@api/session/infrastructure'
+import { PassThroughCircuitBreakerFactory } from '@common/resilience'
 
 describe('SessionCacheService (integration)', () => {
   let keyv: Keyv
@@ -40,7 +41,17 @@ describe('SessionCacheService (integration)', () => {
       namespace: 'test:session-cache',
     })
 
-    cache = new KeyvCache(keyv, logger)
+    cache = new KeyvCache(
+      keyv,
+      new PassThroughCircuitBreakerFactory().create({
+        name: 'keyv',
+        isFailure: () => false,
+        volumeThreshold: 3,
+        rollingWindowMs: 60_000,
+        resetTimeoutMs: 30_000,
+      }),
+      logger,
+    )
 
     const repository = new UserSessionCacheRepository(cache)
 

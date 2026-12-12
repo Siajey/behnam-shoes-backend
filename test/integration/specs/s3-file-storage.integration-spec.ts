@@ -5,6 +5,7 @@ import { S3FileStorage } from '@common/files/infrastructure/s3-file-storage'
 import { FileNotFoundError, FileTypeNotAllowedError, UploadPolicy } from '@common/storage'
 import { ILogger, LogMeta } from '@common/logger'
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import { PassThroughCircuitBreakerFactory } from '@common/resilience'
 
 jest.setTimeout(30_000)
 
@@ -83,7 +84,16 @@ describe('S3FileStorage against a real bucket', () => {
       async error(message: string, meta?: LogMeta): Promise<void> {},
       async debug(message: string, meta?: LogMeta): Promise<void> {},
     }
-    storage = new S3FileStorage(client, { bucket, publicBaseUrl, uploadUrlTtlSeconds: 300 }, logger)
+    storage = new S3FileStorage(
+      client,
+      { bucket, publicBaseUrl, uploadUrlTtlSeconds: 300 },
+      new PassThroughCircuitBreakerFactory().create({
+        name: 's3-file-storage',
+        isFailure: () => false,
+        errorThresholdPercentage: 50,
+      }),
+      logger,
+    )
   })
 
   afterAll(async () => {
@@ -201,6 +211,11 @@ describe('S3FileStorage against a real bucket', () => {
       const shortLived = new S3FileStorage(
         client,
         { bucket, publicBaseUrl, uploadUrlTtlSeconds: 1 },
+        new PassThroughCircuitBreakerFactory().create({
+          name: 's3-file-storage',
+          isFailure: () => false,
+          errorThresholdPercentage: 50,
+        }),
         logger,
       )
       const target = await shortLived.createUploadTarget(policy, {

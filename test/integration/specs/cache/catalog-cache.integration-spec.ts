@@ -7,7 +7,8 @@ import { randomUUID } from 'node:crypto'
 
 import { ILogger } from '@common/logger'
 import { KeyvCache } from '@common/cache'
-import { CatalogCache, CATALOG_CACHE_TTL } from '@api/product/infrastructure'
+import { CATALOG_CACHE_TTL, CatalogCache } from '@api/product/infrastructure'
+import { PassThroughCircuitBreakerFactory } from '@common/resilience'
 
 describe('CatalogCache (Redis integration)', () => {
   let keyv: Keyv
@@ -41,8 +42,28 @@ describe('CatalogCache (Redis integration)', () => {
       namespace,
     })
 
-    const cache = new KeyvCache(keyv, logger)
-    const anotherInstanceCache = new KeyvCache(verificationKeyv, logger)
+    const cache = new KeyvCache(
+      keyv,
+      new PassThroughCircuitBreakerFactory().create({
+        name: 'keyv-cache',
+        isFailure: () => false,
+        volumeThreshold: 3,
+        rollingWindowMs: 60_000,
+        resetTimeoutMs: 30_000,
+      }),
+      logger,
+    )
+    const anotherInstanceCache = new KeyvCache(
+      verificationKeyv,
+      new PassThroughCircuitBreakerFactory().create({
+        name: 'keyv-cache',
+        isFailure: () => false,
+        volumeThreshold: 3,
+        rollingWindowMs: 60_000,
+        resetTimeoutMs: 30_000,
+      }),
+      logger,
+    )
 
     catalogCache = new CatalogCache(cache)
     anotherInstanceCatalogCache = new CatalogCache(anotherInstanceCache)

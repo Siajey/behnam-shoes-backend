@@ -24,7 +24,6 @@
     "test:integration": "NODE_OPTIONS=--experimental-vm-modules jest --config test/integration/jest-integration.ts --detectOpenHandles --runInBand",
     "test:sandbox": "NODE_OPTIONS=--experimental-vm-modules jest --config test/sandbox/jest-sandbox.ts --runInBand",
     "test:zibal:sandbox": "ZIBAL_LIVE_TEST=1 npm run test:sandbox -- --runTestsByPath test/sandbox/specs/zibal-gateway.sandbox-spec.ts",
-    "test:unit": "jest --config test/unit/jest-unit.ts --detectOpenHandles",
     "migrate:prod": "NODE_ENV=production npx drizzle-kit migrate",
     "migrate:dev": "NODE_ENV=development npx drizzle-kit migrate",
     "migration-generate": "npx drizzle-kit generate"
