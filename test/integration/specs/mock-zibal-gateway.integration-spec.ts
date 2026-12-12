@@ -134,7 +134,8 @@ describe('ZibalGateway (integration)', () => {
         description: 'Direct IRT',
       })
 
-      expect(requests[0].body.amount).toBe(500)
+      // Converts to rial : 500 to 5000
+      expect(requests[0].body.amount).toBe(5000)
       expect(target.redirectUrl).toBe(`${baseUrl}/start/101`)
     })
 
@@ -290,7 +291,7 @@ describe('ZibalGateway (integration)', () => {
         details: {
           gateway: 'zibal',
           stage: 'verify',
-          code: 'invalid_json',
+          code: "testRegex: '\\\\.integration\\\\.spec\\\\.ts$',",
         },
       })
 
