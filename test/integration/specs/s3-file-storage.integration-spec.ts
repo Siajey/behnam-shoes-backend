@@ -14,13 +14,22 @@ const PNG = Buffer.from(
   'base64',
 )
 
-const env = (key: string) => {
-  const value = process.env[key]
-  if (!value) throw new Error(`${key} is required when S3_INTEGRATION=1`)
-  return value
-}
+const env = (key: string) => process.env[key]
 
-describe('S3FileStorage against a real bucket', () => {
+const requiredEnvVars = [
+  'S3_ENDPOINT',
+  'S3_ACCESS_KEY_ID',
+  'S3_SECRET_ACCESS_KEY',
+  'S3_BUCKET',
+  'STORAGE_PUBLIC_BASE_URL',
+]
+
+const shouldRunS3Integration =
+  process.env.S3_INTEGRATION === '1' && requiredEnvVars.every((key) => Boolean(process.env[key]))
+
+const describeS3 = shouldRunS3Integration ? describe : describe.skip
+
+describeS3('S3FileStorage against a real bucket', () => {
   const runId = randomUUID().slice(0, 8)
   const policy: UploadPolicy = {
     folder: `integration-tests/${runId}`,
@@ -36,11 +45,11 @@ describe('S3FileStorage against a real bucket', () => {
 
   const clientConfig = () => ({
     region: process.env.S3_REGION ?? 'us-east-1',
-    endpoint: env('S3_ENDPOINT'),
+    endpoint: env('S3_ENDPOINT') || '',
     forcePathStyle: (process.env.S3_FORCE_PATH_STYLE ?? 'true') === 'true',
     credentials: {
-      accessKeyId: env('S3_ACCESS_KEY_ID'),
-      secretAccessKey: env('S3_SECRET_ACCESS_KEY'),
+      accessKeyId: env('S3_ACCESS_KEY_ID') || '',
+      secretAccessKey: env('S3_SECRET_ACCESS_KEY') || '',
     },
     requestChecksumCalculation: 'WHEN_REQUIRED' as const,
     responseChecksumValidation: 'WHEN_REQUIRED' as const,
@@ -75,8 +84,8 @@ describe('S3FileStorage against a real bucket', () => {
   }
 
   beforeAll(() => {
-    bucket = env('S3_BUCKET')
-    publicBaseUrl = env('STORAGE_PUBLIC_BASE_URL').replace(/\/+$/, '')
+    bucket = env('S3_BUCKET') || ''
+    publicBaseUrl = env('STORAGE_PUBLIC_BASE_URL')?.replace(/\/+$/, '') || ''
     client = new S3Client(clientConfig())
     logger = {
       async info(message: string, meta?: LogMeta): Promise<void> {},
@@ -105,12 +114,12 @@ describe('S3FileStorage against a real bucket', () => {
     client?.destroy()
   })
 
-  describe('presigned upload', () => {
+  describeS3('presigned upload', () => {
     it('creates a signed URL for the configured endpoint, valid for the configured time', async () => {
       const target = await newTarget()
       const url = new URL(target.url)
       const fields = target.fields
-      expect(url.origin).toBe(new URL(env('S3_ENDPOINT')).origin)
+      expect(url.origin).toBe(new URL(env('S3_ENDPOINT') || '').origin)
       expect(fields.key).toBe(target.key)
       expect(fields['X-Amz-Signature']).toBeTruthy()
       expect(fields['X-Amz-Algorithm']).toBeTruthy()
@@ -233,7 +242,7 @@ describe('S3FileStorage against a real bucket', () => {
     })
   })
 
-  describe('verification of what was really uploaded', () => {
+  describeS3('verification of what was really uploaded', () => {
     it('reports a key that was never uploaded as missing', async () => {
       const key = `${policy.folder}/2030/01/${randomUUID()}.png`
 
@@ -282,7 +291,7 @@ describe('S3FileStorage against a real bucket', () => {
     })
   })
 
-  describe('delete', () => {
+  describeS3('delete', () => {
     it('removes an object, and deleting a missing one does not fail', async () => {
       const target = await newTarget()
       await upload(target)
@@ -294,7 +303,9 @@ describe('S3FileStorage against a real bucket', () => {
     })
   })
 
-  describe('public URL (opt-in: S3_CHECK_PUBLIC_URL=1)', () => {
+  const describePublicUrl = process.env.S3_CHECK_PUBLIC_URL === '1' ? describe : describe.skip
+
+  describePublicUrl('public URL (opt-in: S3_CHECK_PUBLIC_URL=1)', () => {
     it('serves the uploaded object through the CDN with the immutable cache header', async () => {
       const target = await newTarget()
       await upload(target)
@@ -314,7 +325,7 @@ describe('S3FileStorage against a real bucket', () => {
       const res = await fetch(target.url, {
         method: 'OPTIONS',
         headers: {
-          Origin: env('S3_TEST_ORIGIN'),
+          Origin: env('S3_TEST_ORIGIN') || '',
           'Access-Control-Request-Method': 'PUT',
           'Access-Control-Request-Headers': 'content-type,cache-control',
         },

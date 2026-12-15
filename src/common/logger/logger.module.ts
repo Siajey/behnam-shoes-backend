@@ -2,31 +2,50 @@ import { Global, Module } from '@nestjs/common'
 import { LoggerModule } from 'nestjs-pino'
 
 import { APP_LOGGER_SERVICE } from '@common/di'
+
 import { AppLoggerService } from './infrastructure'
+
+const environment = process.env.NODE_ENV
+const isProduction = environment === 'production'
+const isTest = environment === 'test'
 
 @Global()
 @Module({
   imports: [
     LoggerModule.forRoot({
       pinoHttp: {
-        level: process.env.NODE_ENV === 'development' ? 'debug' : 'info',
+        level: isTest ? 'error' : isProduction ? 'info' : 'debug',
+
+        autoLogging: isTest
+          ? false
+          : {
+              ignore: (req: any) => req.originalUrl.includes('/health'),
+            },
+
         transport:
-          process.env.NODE_ENV === 'development'
+          !isProduction && !isTest
             ? {
                 target: 'pino-pretty',
-                options: { colorize: true, translateTime: 'SYS:standard' },
+                options: {
+                  colorize: true,
+                  translateTime: 'SYS:standard',
+                },
               }
             : undefined,
-        autoLogging: {
-          ignore: (req: any) =>
-            req.originalUrl.includes('/health') || req.originalUrl.includes('/device/telemetry'),
+
+        redact: {
+          paths: ['req.headers.authorization', 'req.headers.cookie', '*.password', '*.token'],
+          censor: '[REDACTED]',
         },
+
         formatters: {
           level(label) {
             return { level: label }
           },
         },
+
         messageKey: 'message',
+
         serializers: {
           req(req) {
             return {

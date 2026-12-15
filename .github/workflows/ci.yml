@@ -68,14 +68,6 @@ jobs:
       FRONTEND_GOOGLE_SIGN_IN_CALLBACK_URL: http://localhost:3001/en/auth/google/callback
 
       S3_INTEGRATION: 0
-      STORAGE_DRIVER: s3
-      STORAGE_PUBLIC_BASE_URL: https://behnam-shoes.s3.ir-central1.arvanstorage.ir
-      STORAGE_UPLOAD_URL_TTL_SECONDS: 300
-
-      S3_ENDPOINT: https://s3.ir-central1.arvanstorage.ir
-      S3_REGION: simin
-      S3_BUCKET: behnam-shoes
-      S3_FORCE_PATH_STYLE: true
 
       SHIPPING_FLAT_FEE: 200000
       SHIPPING_FREE_THRESHOLD: 1000000
