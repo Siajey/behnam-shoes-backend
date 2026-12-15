@@ -152,7 +152,7 @@ describe('Blog: what readers see (e2e)', () => {
       expect(first.nextCursor).toEqual(expect.any(String))
 
       const full = ids((await publicPosts(anonymous, '?pageSize=50')).items)
-      const pages = await walkPages(anonymous, '/blog/posts', { pageSize: 3 }, 20)
+      const pages = await walkPages(anonymous, '/blog/posts', { pageSize: 3 })
       const walked = pages.flatMap((p) => p.items.map((i: any) => i.id))
       expect(walked).toEqual(full)
       expect(new Set(walked).size).toBe(13)
