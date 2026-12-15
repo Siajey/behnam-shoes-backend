@@ -15,12 +15,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
     env:
       NODE_ENV: test
       PORT: 3000
       FRONTEND_URL_DEV: http://localhost:3001
       FRONTEND_URL: https://behnam-shoes.com
-
       BEHNAM_SHOES_CSRF_TOKEN_SECRET: 4de7e8b58fa19ff567fea16e42e0b0450bdd76e12557eb2e1d4a6dbc0730d92f
       BEHNAM_SHOES_ACCESS_TOKEN_SECRET_CURRENT: d829158ce754fca0f6f6b2e0e9334336b7eced094057bea18b5f64b61a83a4fe
       BEHNAM_SHOES_REFRESH_TOKEN_SECRET_CURRENT: 2ac239b4b5fd80351cacbfa14a93a5788d7cb953f59e98b1ebbf07d2875840c7
@@ -57,6 +67,7 @@ jobs:
 
       FRONTEND_GOOGLE_SIGN_IN_CALLBACK_URL: http://localhost:3001/en/auth/google/callback
 
+      S3_INTEGRATION: 0
       STORAGE_DRIVER: s3
       STORAGE_PUBLIC_BASE_URL: https://behnam-shoes.s3.ir-central1.arvanstorage.ir
       STORAGE_UPLOAD_URL_TTL_SECONDS: 300
@@ -64,8 +75,6 @@ jobs:
       S3_ENDPOINT: https://s3.ir-central1.arvanstorage.ir
       S3_REGION: simin
       S3_BUCKET: behnam-shoes
-      BEHNAM_SHOES_S3_ACCESS_KEY_ID: 8e4ff900-6b66-4c00-80e7-05f5ecfb1a26
-      BEHNAM_SHOES_S3_SECRET_ACCESS_KEY: 40c0c069c8075501a35432356c93c3fc38ef58783f345b6d0a534427f8309a47
       S3_FORCE_PATH_STYLE: true
 
       SHIPPING_FLAT_FEE: 200000
