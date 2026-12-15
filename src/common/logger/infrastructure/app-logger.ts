@@ -14,29 +14,33 @@ export class AppLoggerService implements ILogger {
     @Inject(CONFIG_PROVIDER)
     config: ConfigProvider,
   ) {
-    const isProduction = ['production', 'test'].includes(config.get('NODE_ENV'))
+    const environment = config.get('NODE_ENV')
+
+    const isProduction = environment === 'production'
+    const isTest = environment === 'test'
 
     const params: Params = {
       pinoHttp: {
-        level: isProduction ? 'info' : 'debug',
+        level: isTest ? 'error' : isProduction ? 'info' : 'debug',
 
-        transport: isProduction
-          ? undefined
-          : {
-              target: 'pino-pretty',
-              options: {
-                colorize: true,
-                translateTime: 'SYS:standard',
-                ignore: 'pid,hostname',
-              },
-            },
+        autoLogging: !isTest,
 
-        redact: isProduction
-          ? {
-              paths: ['req.headers.authorization', 'req.headers.cookie', '*.password', '*.token'],
-              censor: '[REDACTED]',
-            }
-          : undefined,
+        transport:
+          !isProduction && !isTest
+            ? {
+                target: 'pino-pretty',
+                options: {
+                  colorize: true,
+                  translateTime: 'SYS:standard',
+                  ignore: 'pid,hostname',
+                },
+              }
+            : undefined,
+
+        redact: {
+          paths: ['req.headers.authorization', 'req.headers.cookie', '*.password', '*.token'],
+          censor: '[REDACTED]',
+        },
 
         serializers: {
           req(req) {
@@ -54,7 +58,7 @@ export class AppLoggerService implements ILogger {
         },
 
         base: {
-          env: config.get('NODE_ENV'),
+          env: environment,
           app: config.get('APP_NAME') ?? 'app',
         },
 
@@ -63,7 +67,9 @@ export class AppLoggerService implements ILogger {
             return { level: label }
           },
         },
+
         messageKey: 'message',
+
         timestamp: () => `,"timestamp":"${new Date().toISOString()}"`,
       },
     }
