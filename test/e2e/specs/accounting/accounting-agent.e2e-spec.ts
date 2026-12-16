@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from '@jest/globals'
+import { beforeAll, describe, expect, it,afterAll } from '@jest/globals'
 
 import { IWatchAgents } from '@api/accounting/application'
 import { UserRole } from '@api/users/domain'
@@ -43,6 +43,10 @@ describe('Accounting: agents, heartbeat and the admin overview (e2e)', () => {
     admin = adminSession.api
     anonymous = anonymousApi(ctx.app)
     watch = ctx.app.get<IWatchAgents>(WATCH_AGENTS, { strict: false })
+  })
+
+  afterAll(() => {
+    ctx?.app.close()
   })
 
   // keep first: needs a database without any agent
@@ -564,5 +568,9 @@ describe('Accounting: agents, heartbeat and the admin overview (e2e)', () => {
 
       expect([401, 403]).toContain(res.statusCode)
     })
+  })
+
+  afterAll(async () => {
+    ctx?.app.close()
   })
 })

@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from '@jest/globals'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from '@jest/globals'
 
 import { IGetProductById, IReplaceProductStats } from '@api/product/application'
 import { UserRole } from '@api/users/domain'

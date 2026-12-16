@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it } from '@jest/globals'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { UserRole } from '@api/users/domain'
 import { PURGE_ACCOUNTING_DATA, WATCH_AGENTS } from '@common/di'
@@ -49,6 +49,11 @@ describe('Accounting: the sync (e2e)', () => {
 
   afterEach(async () => {
     await closeOpenSyncs()
+  })
+
+
+  afterAll(() => {
+    ctx?.app.close()
   })
 
   const fresh = () => createAgent(ctx, admin)

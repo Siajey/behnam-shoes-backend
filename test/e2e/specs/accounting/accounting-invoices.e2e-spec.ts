@@ -94,6 +94,7 @@ describe('Accounting: invoices (e2e)', () => {
   afterAll(() => {
     for (const [k, v] of Object.entries(saved))
       v === undefined ? delete process.env[k] : (process.env[k] = v)
+    ctx?.app.close()
   })
 
   beforeEach(async () => {

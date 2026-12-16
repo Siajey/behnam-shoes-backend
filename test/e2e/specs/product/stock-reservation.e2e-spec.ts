@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from '@jest/globals'
+import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { IReleaseVariantStock, IReserveVariantStock } from '@api/product/application'
 import { UserRole } from '@api/users/domain'

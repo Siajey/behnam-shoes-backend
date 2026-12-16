@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from '@jest/globals'
+import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { UserRole } from '@api/users/domain'
 
@@ -92,7 +92,7 @@ describe('Public catalog: cursor pagination (e2e)', () => {
   })
 
   it('walks with pageSize=1 without gaps or duplicates', async () => {
-    const pages = await walkPages(anonymous, '/products', { pageSize: 1 }, 30)
+    const pages = await walkPages(anonymous, '/products', { pageSize: 1 })
 
     expect(pages).toHaveLength(TOTAL)
     const walked = pages.flatMap((p) => idsOf(p.items))

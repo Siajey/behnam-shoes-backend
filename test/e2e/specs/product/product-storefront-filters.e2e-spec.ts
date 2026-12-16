@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it } from '@jest/globals'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { IReplaceProductStats, IUpsertProductRating } from '@api/product/application'
 import { UserRole } from '@api/users/domain'
@@ -6,8 +6,8 @@ import { REPLACE_PRODUCT_STATS, UPSERT_PRODUCT_RATING } from '@common/di'
 
 import { TestContext, testContextE2e } from '../test-context.e2e'
 import {
-  Api,
   anonymousApi,
+  Api,
   createUserSession,
   expectValidationError,
   idsOf,

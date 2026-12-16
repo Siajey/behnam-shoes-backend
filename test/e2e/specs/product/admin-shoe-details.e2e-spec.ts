@@ -1,16 +1,16 @@
-import { beforeAll, describe, expect, it } from '@jest/globals'
+import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { UserRole } from '@api/users/domain'
 
 import { TestContext, testContextE2e } from '../test-context.e2e'
 import {
-  AR_NAME,
-  Api,
-  FA_NAME,
   anonymousApi,
+  Api,
+  AR_NAME,
   createUserSession,
   expectOk,
   expectValidationError,
+  FA_NAME,
   omit,
   sleep,
 } from '../../util/test.util'

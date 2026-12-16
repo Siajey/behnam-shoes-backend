@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it } from '@jest/globals'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals'
 
 import { UserRole } from '@api/users/domain'
 
@@ -44,6 +44,11 @@ describe('Accounting: the job queue (e2e)', () => {
 
   beforeEach(async () => {
     await withNowPlus(60 * MIN, () => drainJobs(agent))
+  })
+
+
+  afterAll(() => {
+    ctx?.app.close()
   })
 
   const fail = (
