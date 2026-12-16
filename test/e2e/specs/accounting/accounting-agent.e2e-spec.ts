@@ -45,9 +45,6 @@ describe('Accounting: agents, heartbeat and the admin overview (e2e)', () => {
     watch = ctx.app.get<IWatchAgents>(WATCH_AGENTS, { strict: false })
   })
 
-  afterAll(() => {
-    ctx?.app.close()
-  })
 
   // keep first: needs a database without any agent
   describe('before any agent exists', () => {

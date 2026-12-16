@@ -52,9 +52,6 @@ describe('Accounting: the sync (e2e)', () => {
   })
 
 
-  afterAll(() => {
-    ctx?.app.close()
-  })
 
   const fresh = () => createAgent(ctx, admin)
   const received = (id: string) => adminSync(admin, id).then((d) => d.sync)

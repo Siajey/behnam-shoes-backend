@@ -47,9 +47,6 @@ describe('Accounting: the job queue (e2e)', () => {
   })
 
 
-  afterAll(() => {
-    ctx?.app.close()
-  })
 
   const fail = (
     a: TestAgent,
