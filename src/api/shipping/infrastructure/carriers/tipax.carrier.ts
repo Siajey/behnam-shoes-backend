@@ -26,7 +26,7 @@ interface TipaxTrackingResponse {
 }
 
 const DEFAULT_TOKEN_PATH = '/api/OM/v3/Account/token'
-const DEFAULT_TRACKING_PATH = '/api/OM/v3/Tracking/{trackingCode}'
+const DEFAULT_TRACKING_PATH = '/api/OM/v3/Tracking/BriefTracking/{trackingCode}'
 
 const STATUS_RULES: { status: TrackingStatus; pattern: RegExp }[] = [
   { status: 'returned', pattern: /return|مرجوع|برگشت/i },

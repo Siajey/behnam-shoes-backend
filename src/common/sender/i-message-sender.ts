@@ -4,7 +4,7 @@ export default interface IMessageSender {
   send(
     subject: string,
     to: User[],
-    path: string,
+    message: string,
     replacements: { [key: string]: string },
   ): Promise<void>
 }

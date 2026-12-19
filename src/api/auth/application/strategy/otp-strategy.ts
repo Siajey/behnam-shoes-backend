@@ -39,7 +39,7 @@ export default class OtpStrategy implements LoginStrategy {
 
     await this.createOtpUsecase.execute(loginBody.credentials.phoneNumber, otp)
 
-    await sendOTPSMS(user, otp, this.smsService, this.configProvider)
+    await sendOTPSMS(user, otp, this.smsService)
 
     return user
   }

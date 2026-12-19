@@ -63,7 +63,13 @@
     "otp": {
       "expired": "OTP has expired",
       "invalid": "OTP is invalid",
-      "notFound": "OTP not found"
+      "notFound": "OTP not found",
+      "sendFailed": "We couldn't send the verification code. Please try again.",
+      "providerUnavailable": "The SMS service is temporarily unavailable. Please try again later.",
+      "providerRejected": "The SMS service couldn't accept your request. Please try again.",
+      "sendTimeout": "Sending the verification code took too long. Please try again.",
+      "generationFailed": "We couldn't generate a verification code. Please try again.",
+      "internalError": "An unexpected error occurred while sending the verification code."
     },
     "address": {
       "shippingAddressIsIncomplete": "All shipping address fields are required: first name, last name, province, city, street, and postal code.",

@@ -29,7 +29,7 @@ export class SendLoginOtpUsecase implements ISendLoginOTP {
 
     await this.createOtpUsecase.execute(phoneNumber, otp)
 
-    await sendOTPSMS(user, otp, this.smsService, this.configProvider)
+    await sendOTPSMS(user, otp, this.smsService)
 
     this.logger.info('OTP sent successfully.', {
       module: 'SendLoginOtp',
