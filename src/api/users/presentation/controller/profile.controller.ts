@@ -16,16 +16,8 @@ import { SuccessResponse } from '@common/api'
 import { Profile, User, UserRole } from '@api/users/domain'
 import { UserProfileSchema } from '@api/users/presentation'
 import { CSRFGuard, JwtSessionGuard, RolesGuard } from '@api/session/presentation'
-import {
-  IDeleteMe,
-  IGetMe,
-  IUpdateMe,
-} from '@api/users/application'
-import {
-  DELETE_ME,
-  GET_ME,
-  UPDATE_ME,
-} from '@common/di'
+import { IDeleteMe, IGetMe, IUpdateMe } from '@api/users/application'
+import { DELETE_ME, GET_ME, UPDATE_ME } from '@common/di'
 
 @UseGuards(JwtSessionGuard, RolesGuard)
 @Roles(UserRole.ADMIN, UserRole.USER)

@@ -6,7 +6,9 @@ import { IPurchaseVerifier } from '@api/review/application'
 
 @Injectable()
 export class OrderPurchaseVerifier implements IPurchaseVerifier {
-  constructor(@Inject(HAS_PURCHASED_PRODUCT) private readonly hasPurchasedProduct: IHasPurchasedProduct) {}
+  constructor(
+    @Inject(HAS_PURCHASED_PRODUCT) private readonly hasPurchasedProduct: IHasPurchasedProduct,
+  ) {}
 
   hasPurchased(userId: string, productId: string): Promise<boolean> {
     return this.hasPurchasedProduct.execute(userId, productId)

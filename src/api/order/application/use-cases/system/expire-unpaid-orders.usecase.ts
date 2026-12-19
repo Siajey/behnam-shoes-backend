@@ -1,11 +1,13 @@
 import {
-  InvalidOrderStatusTransitionError, IOrderRepository, OrderVersionConflictError,
+  InvalidOrderStatusTransitionError,
+  IOrderRepository,
+  OrderVersionConflictError,
 } from '@api/order/domain'
 import { ILogger } from '@common/logger'
 
 import { IExpireUnpaidOrders } from '../../interfaces'
-import {IOrderPromotions, IOrderStock} from '../../ports'
-import { releaseStockQuietly } from "../../helpers"
+import { IOrderPromotions, IOrderStock } from '../../ports'
+import { releaseStockQuietly } from '../../helpers'
 
 const BATCH_SIZE = 100
 
@@ -23,11 +25,11 @@ export default class ExpireUnpaidOrdersUseCase implements IExpireUnpaidOrders {
 
     for (const order of batch) {
       try {
-          order.expire()
-          await this.orders.save(order)
-          await this.promotions.releaseCoupon(order.id)
-          await releaseStockQuietly(this.stock, this.logger, order.id, 'ExpireUnpaidOrdersUseCase')
-          expired++
+        order.expire()
+        await this.orders.save(order)
+        await this.promotions.releaseCoupon(order.id)
+        await releaseStockQuietly(this.stock, this.logger, order.id, 'ExpireUnpaidOrdersUseCase')
+        expired++
       } catch (error) {
         if (
           error instanceof OrderVersionConflictError ||

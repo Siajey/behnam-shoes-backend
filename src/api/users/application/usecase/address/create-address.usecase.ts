@@ -1,9 +1,5 @@
 import { ICreateAddress } from '@api/users/application'
-import {
-  Address,
-  CreateAddressInput,
-  IAddressRepository,
-} from '@api/users/domain'
+import { Address, CreateAddressInput, IAddressRepository } from '@api/users/domain'
 
 export class CreateAddressUseCase implements ICreateAddress {
   constructor(private readonly addressRepository: IAddressRepository) {}

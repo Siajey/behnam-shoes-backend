@@ -1,12 +1,16 @@
 import {
-    BlogPost, BlogSlugTakenError, IBlogPostRepository, InvalidBlogPostError, isValidSlug, MAX_CONTENT_LENGTH, slugify,
+  BlogPost,
+  BlogSlugTakenError,
+  IBlogPostRepository,
+  InvalidBlogPostError,
+  isValidSlug,
+  MAX_CONTENT_LENGTH,
+  slugify,
 } from '@api/blog/domain'
 import { ILogger } from '@common/logger'
 import { IFileStorage } from '@common/storage'
 
-import {
-  BLOG_IMAGE_UPLOAD_POLICY,
-} from '../../constants'
+import { BLOG_IMAGE_UPLOAD_POLICY } from '../../constants'
 import { uniqueSlug } from '../../helpers'
 import { CreateBlogPostCommand, ICreateBlogPost } from '../../interfaces'
 import { IContentRenderer } from '../../ports'
@@ -28,7 +32,10 @@ export default class CreateBlogPostUseCase implements ICreateBlogPost {
       await this.storage.verifyUploaded(BLOG_IMAGE_UPLOAD_POLICY, command.coverImageKey.trim())
     }
 
-    const post = BlogPost.create({ ...command, slug, contentMarkdown: markdown, createdBy: actorId }, this.renderer.render(markdown))
+    const post = BlogPost.create(
+      { ...command, slug, contentMarkdown: markdown, createdBy: actorId },
+      this.renderer.render(markdown),
+    )
     await this.posts.save(post)
 
     void this.logger.info('Blog post created', {

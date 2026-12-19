@@ -1,3 +1,3 @@
-export * from "./agent";
-export * from "./admin";
-export * from "./system";
+export * from './agent'
+export * from './admin'
+export * from './system'

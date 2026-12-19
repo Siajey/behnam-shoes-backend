@@ -28,8 +28,7 @@ export class CSRFGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<FastifyRequest>()
     const rawSetCookie = request.headers['set-cookie']
     const csrfSecret =
-      request.cookies?.['csrf_secret'] ||
-      deserializeCookies(rawSetCookie)['csrf_secret']
+      request.cookies?.['csrf_secret'] || deserializeCookies(rawSetCookie)['csrf_secret']
     if (!csrfSecret) {
       this.logger.warn('The csrf secret is invalid or missing', {
         module: 'CSRFGuard',

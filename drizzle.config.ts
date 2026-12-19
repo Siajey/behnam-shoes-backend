@@ -28,17 +28,19 @@ const NODE_ENV = process.env.NODE_ENV ?? 'development'
 
 const isDevelopment = NODE_ENV === 'development' || NODE_ENV === 'telemetry-test'
 
-const DB_HOST = requireValue('DB_HOST')
-const DB_PORT = Number(requireValue('DB_PORT'))
-const DB_NAME = requireValue('DB_NAME')
-const DB_ADMIN_USERNAME = requireValue('DB_ADMIN_USERNAME')
+const APP_NAME = process.env.APP_NAME ?? 'development'
+const PREFIX = process.env.NODE_ENV === 'production' ? `${APP_NAME}_` : ''
+const DB_HOST = requireValue(`${PREFIX}DB_HOST`)
+const DB_PORT = Number(requireValue(`${PREFIX}DB_PORT`))
+const DB_NAME = requireValue(`${PREFIX}DB_NAME`)
+const DB_ADMIN_USERNAME = requireValue(`${PREFIX}DB_ADMIN_USERNAME`)
 
 const dbCredentials = isDevelopment
   ? {
       host: DB_HOST,
       port: DB_PORT,
       user: DB_ADMIN_USERNAME,
-      password: requireValue('DB_PASSWORD'),
+      password: requireValue(`${PREFIX}DB_PASSWORD`),
       database: DB_NAME,
     }
   : {
@@ -48,9 +50,9 @@ const dbCredentials = isDevelopment
       database: DB_NAME,
 
       ssl: {
-        ca: readFileSync(requireValue('POSTGRES_CA_PATH'), 'utf8'),
-        cert: readFileSync(requireValue('POSTGRES_ADMIN_CERT_PATH'), 'utf8'),
-        key: readFileSync(requireValue('POSTGRES_ADMIN_KEY_PATH'), 'utf8'),
+        ca: readFileSync(requireValue(`${PREFIX}POSTGRES_CA_PATH`), 'utf8'),
+        cert: readFileSync(requireValue(`${PREFIX}POSTGRES_ADMIN_CERT_PATH`), 'utf8'),
+        key: readFileSync(requireValue(`${PREFIX}POSTGRES_ADMIN_KEY_PATH`), 'utf8'),
         rejectUnauthorized: true,
       },
     }

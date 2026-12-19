@@ -21,7 +21,8 @@ export default class DeleteBlogPostUseCase implements IDeleteBlogPost {
     if (post.coverImageKey) keys.add(post.coverImageKey)
 
     await this.posts.delete(post.id)
-    for (const key of keys) await discardFile(this.storage, this.logger, key, 'DeleteBlogPostUseCase')
+    for (const key of keys)
+      await discardFile(this.storage, this.logger, key, 'DeleteBlogPostUseCase')
 
     void this.logger.info('Blog post deleted', {
       module: 'DeleteBlogPostUseCase',

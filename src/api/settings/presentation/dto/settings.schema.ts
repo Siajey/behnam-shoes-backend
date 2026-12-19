@@ -7,13 +7,13 @@ import { HERO_MAX_SLIDES, HERO_MIN_SLIDES } from '@api/settings/domain'
 const invalid = { error: 'errors.validation.invalidFieldValue' }
 
 const HeroSlideSchema = z.object({
-    id: uuidSchema.optional(),
-    imageKey: z.string().trim().min(1, invalid).max(255, invalid),
-    altText: requiredText(200).nullish(),
-    title: requiredText(100),
-    subtitle: requiredText(200).nullish(),
-    ctaLabel: requiredText(40).nullish(),
-    ctaHref: z.string().trim().min(1, invalid).max(500, invalid).nullish(),
+  id: uuidSchema.optional(),
+  imageKey: z.string().trim().min(1, invalid).max(255, invalid),
+  altText: requiredText(200).nullish(),
+  title: requiredText(100),
+  subtitle: requiredText(200).nullish(),
+  ctaLabel: requiredText(40).nullish(),
+  ctaHref: z.string().trim().min(1, invalid).max(500, invalid).nullish(),
 })
 
 export const CreateSettingsImageUploadSchema = z.object({
@@ -28,9 +28,8 @@ export const CreateSettingsImageUploadSchema = z.object({
 })
 export type CreateSettingsImageUploadBody = z.infer<typeof CreateSettingsImageUploadSchema>
 
-
 export const UpdateHeroSchema = z.object({
-    slides: z.array(HeroSlideSchema).min(HERO_MIN_SLIDES, invalid).max(HERO_MAX_SLIDES, invalid),
+  slides: z.array(HeroSlideSchema).min(HERO_MIN_SLIDES, invalid).max(HERO_MAX_SLIDES, invalid),
 })
 
 export type UpdateHeroBody = z.infer<typeof UpdateHeroSchema>

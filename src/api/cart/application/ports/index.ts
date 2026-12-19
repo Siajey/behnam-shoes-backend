@@ -1,2 +1,2 @@
-export * from "./pricing.port";
-export * from "./variant-catalog.port";
+export * from './pricing.port'
+export * from './variant-catalog.port'

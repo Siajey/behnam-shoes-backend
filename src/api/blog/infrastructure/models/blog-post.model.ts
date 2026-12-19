@@ -1,6 +1,14 @@
 import { sql } from 'drizzle-orm'
 import {
-    check, index, integer, pgEnum, pgTable, text, uniqueIndex, uuid, varchar,
+  check,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+  uniqueIndex,
+  uuid,
+  varchar,
 } from 'drizzle-orm/pg-core'
 
 import { BLOG_POST_STATUSES } from '@api/blog/domain'
@@ -19,8 +27,14 @@ export const blogPosts = pgTable(
     excerpt: varchar('excerpt', { length: 300 }).notNull().default(''),
     readingMinutes: integer('reading_minutes').notNull().default(1),
     coverImageKey: varchar('cover_image_key', { length: 255 }),
-    tags: text('tags').array().notNull().default(sql`'{}'::text[]`),
-    keywords: text('keywords').array().notNull().default(sql`'{}'::text[]`),
+    tags: text('tags')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    keywords: text('keywords')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     metaTitle: varchar('meta_title', { length: 70 }),
     metaDescription: varchar('meta_description', { length: 300 }),
     status: blogPostStatusEnum('status').notNull().default('draft'),
@@ -34,6 +48,9 @@ export const blogPosts = pgTable(
     index('blog_posts_published_idx').on(t.status, t.publishedAt, t.id),
     index('blog_posts_updated_idx').on(t.updatedAt, t.id),
     index('blog_posts_tags_gin').using('gin', t.tags),
-    check('blog_posts_published_has_date', sql`${t.status} <> 'published' or ${t.publishedAt} is not null`),
+    check(
+      'blog_posts_published_has_date',
+      sql`${t.status} <> 'published' or ${t.publishedAt} is not null`,
+    ),
   ],
 )

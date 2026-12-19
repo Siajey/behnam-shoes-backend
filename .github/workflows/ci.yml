@@ -1,0 +1,112 @@
+name: Backend CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      NODE_ENV: test
+      PORT: 3000
+      FRONTEND_URL_DEV: http://localhost:3001
+      FRONTEND_URL: https://behnam-shoes.com
+      BEHNAM_SHOES_CSRF_TOKEN_SECRET: 4de7e8b58fa19ff567fea16e42e0b0450bdd76e12557eb2e1d4a6dbc0730d92f
+      BEHNAM_SHOES_ACCESS_TOKEN_SECRET_CURRENT: d829158ce754fca0f6f6b2e0e9334336b7eced094057bea18b5f64b61a83a4fe
+      BEHNAM_SHOES_REFRESH_TOKEN_SECRET_CURRENT: 2ac239b4b5fd80351cacbfa14a93a5788d7cb953f59e98b1ebbf07d2875840c7
+      BEHNAM_SHOES_COOKIE_SECRET_CURRENT: 142fb247fedddcc67342fdc6aaceb6f82cc44155bff70c820dcd7003ec5b95d4
+      BEHNAM_SHOES_CONFIRM_EMAIL_SECRET_CURRENT: 1a664c5e2aa0fd7870b5f0b4a0bd9c4cf49e1afc520e53e869236a8aab391e2e
+      BEHNAM_SHOES_SESSION_SECRET_CURRENT: 8f442182770304d081633ffa77db77280de83401606e2b0929ff872f8f7a7416
+      BEHNAM_SHOES_SESSION_SALT: '!)mzOzoT#W58U=T['
+
+      CSRF_TOKEN_SECRET: 4de7e8b58fa19ff567fea16e42e0b0450bdd76e12557eb2e1d4a6dbc0730d92f
+      ACCESS_TOKEN_SECRET_CURRENT: d829158ce754fca0f6f6b2e0e9334336b7eced094057bea18b5f64b61a83a4fe
+      REFRESH_TOKEN_SECRET_CURRENT: 2ac239b4b5fd80351cacbfa14a93a5788d7cb953f59e98b1ebbf07d2875840c7
+      COOKIE_SECRET_CURRENT: 142fb247fedddcc67342fdc6aaceb6f82cc44155bff70c820dcd7003ec5b95d4
+      CONFIRM_EMAIL_SECRET_CURRENT: 1a664c5e2aa0fd7870b5f0b4a0bd9c4cf49e1afc520e53e869236a8aab391e2e
+      SESSION_SALT: '!)mzOzoT#W58U=T['
+      SESSION_SECRET_CURRENT: 8f442182770304d081633ffa77db77280de83401606e2b0929ff872f8f7a7416
+
+      COMPANY_NAME: Behnam_Shoes
+      COMPANY_EMAIL: behnam-shoes@gmail.com
+
+      SITE_URL: 'localhost:3000'
+      DB: pglite
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_NAME: behnam_shoes_test
+      DB_APP_USERNAME: postgres
+      DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+      DB_PATH: ":memory:"
+
+      BEHNAM_SHOES_REDIS_URL: redis://localhost:6379
+      REDIS_URL: redis://localhost:6379
+
+      API_VERSION: v1
+      APP_NAME: BEHNAM_SHOES
+
+      FRONTEND_GOOGLE_SIGN_IN_CALLBACK_URL: http://localhost:3001/en/auth/google/callback
+
+      S3_INTEGRATION: 0
+
+      SHIPPING_FLAT_FEE: 200000
+      SHIPPING_FREE_THRESHOLD: 1000000
+      SHOP_CURRENCY: IRT
+      ZIBAL_MERCHANT: zibal
+      ZIBAL_BASE_URL: https://gateway.zibal.ir
+      PAYMENT_DEFAULT_GATEWAY: zibal
+      PAYMENT_CALLBACK_BASE_URL: http://localhost:3000
+      PAYMENT_RESULT_URL: https://app.example.com/payment/result
+      PAYMENT_EXPIRY_MINUTES: 60
+
+      SHIPPING_DEFAULT_ITEM_WEIGHT_GRAMS: 1500
+      SHIPPING_PACKAGING_WEIGHT_GRAMS: 500
+      SHIPPING_ORIGIN_POSTAL_CODE: '1234567890'
+      SHIPPING_ORIGIN_PROVINCE: 'آذربایجان غربی'
+      SHIPPING_ORIGIN_CITY: 'مهاباد'
+      SHIPPING_QUOTE_CACHE_SECONDS: 600
+      SHIPPING_RATE_TABLE: '{"post":{"baseFee":1000,"perKgFee":100,"sameProvinceBaseFee":500,"minDays":2,"maxDays":4},"express":{"baseFee":2000,"perKgFee":1000,"sameProvinceBaseFee":1000,"minDays":1,"maxDays":3}}'
+
+      REVIEW_REQUIRE_PURCHASE: true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Integration tests
+        run: npm run test:integration
+
+      - name: E2E tests
+        run: npm run test:e2e

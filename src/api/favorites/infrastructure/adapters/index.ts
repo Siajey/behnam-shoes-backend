@@ -1,1 +1,1 @@
-export * from "./product-catalog.adapter";
+export * from './product-catalog.adapter'

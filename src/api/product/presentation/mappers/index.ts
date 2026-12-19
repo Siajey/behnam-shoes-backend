@@ -1,1 +1,1 @@
-export * from "./product-query.mapper";
+export * from './product-query.mapper'

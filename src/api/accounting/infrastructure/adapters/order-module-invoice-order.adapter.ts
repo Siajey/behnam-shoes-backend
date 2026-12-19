@@ -6,16 +6,16 @@ import { IInvoiceOrders, InvoiceOrder } from '@api/accounting/application'
 
 @Injectable()
 export class OrderModuleInvoiceOrders implements IInvoiceOrders {
-    constructor(
-        @Inject(LIST_PAID_ORDER_REFS) private readonly listRefs: IListPaidOrderRefs,
-        @Inject(GET_ORDER_INVOICE_SNAPSHOT) private readonly getSnapshot: IGetOrderInvoiceSnapshot,
-    ) {}
+  constructor(
+    @Inject(LIST_PAID_ORDER_REFS) private readonly listRefs: IListPaidOrderRefs,
+    @Inject(GET_ORDER_INVOICE_SNAPSHOT) private readonly getSnapshot: IGetOrderInvoiceSnapshot,
+  ) {}
 
-    listPaidSince(since: Date, limit: number) {
-        return this.listRefs.execute(since, limit)
-    }
+  listPaidSince(since: Date, limit: number) {
+    return this.listRefs.execute(since, limit)
+  }
 
-    snapshot(orderId: string): Promise<InvoiceOrder | null> {
-        return this.getSnapshot.execute(orderId)
-    }
+  snapshot(orderId: string): Promise<InvoiceOrder | null> {
+    return this.getSnapshot.execute(orderId)
+  }
 }

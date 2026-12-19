@@ -1,5 +1,8 @@
 import {
-  IShippingMethodRepository, normalizePlace, ShippingMethodNotFoundError, ShippingQuote,
+  IShippingMethodRepository,
+  normalizePlace,
+  ShippingMethodNotFoundError,
+  ShippingQuote,
 } from '@api/shipping/domain'
 
 import { IQuoteShipping, QuoteShippingCommand } from '../../interfaces/system'
@@ -15,7 +18,8 @@ export default class QuoteShippingUseCase implements IQuoteShipping {
 
   async execute(command: QuoteShippingCommand): Promise<ShippingQuote> {
     const method = await this.methods.findByCode(command.methodCode)
-    if (!method || !method.isActive) throw new ShippingMethodNotFoundError({ code: command.methodCode })
+    if (!method || !method.isActive)
+      throw new ShippingMethodNotFoundError({ code: command.methodCode })
 
     return this.quoter.quote(method, {
       destination: normalizePlace(command.destination),

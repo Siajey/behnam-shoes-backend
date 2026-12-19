@@ -1,2 +1,2 @@
-export * from "./coupon.schema";
-export * from "./discount.schema";
+export * from './coupon.schema'
+export * from './discount.schema'

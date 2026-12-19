@@ -7,15 +7,15 @@ export interface CreateSettingsImageUploadCommand {
 }
 
 export interface UpdateHeroCommand {
-    slides: HeroSlideInput[]
+  slides: HeroSlideInput[]
 }
 
 export interface IUpdateHero {
-    execute(command: UpdateHeroCommand, actorId: string): Promise<HeroSetting>
+  execute(command: UpdateHeroCommand, actorId: string): Promise<HeroSetting>
 }
 
 export interface IResetHero {
-    execute(actorId: string): Promise<HeroSetting>
+  execute(actorId: string): Promise<HeroSetting>
 }
 
 export interface IGetSettings {

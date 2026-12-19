@@ -10,7 +10,6 @@ export const STOCK_REPOSITORY = Symbol('STOCK_REPOSITORY')
 
 export const CATALOG_CACHE = Symbol('CATALOG_CACHE')
 
-
 export const LIST_PRODUCTS = Symbol('LIST_PRODUCTS')
 export const SEARCH_PRODUCTS = Symbol('SEARCH_PRODUCTS')
 export const GET_PRODUCT_BY_ID = Symbol('GET_PRODUCT_BY_ID')

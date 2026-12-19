@@ -13,7 +13,8 @@ export default class EditReviewUseCase implements IEditReview {
 
   async execute(command: EditReviewCommand, userId: string): Promise<Review> {
     const review = await this.reviews.findById(command.reviewId)
-    if (!review || review.userId !== userId) throw new ReviewNotFoundError({ reviewId: command.reviewId })
+    if (!review || review.userId !== userId)
+      throw new ReviewNotFoundError({ reviewId: command.reviewId })
 
     const ratingChanged = review.edit({
       rating: command.rating,

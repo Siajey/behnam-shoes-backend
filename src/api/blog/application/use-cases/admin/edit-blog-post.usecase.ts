@@ -1,5 +1,9 @@
 import {
-  BlogPost, BlogPostNotFoundError, BlogSlugTakenError, IBlogPostRepository, InvalidBlogPostError,
+  BlogPost,
+  BlogPostNotFoundError,
+  BlogSlugTakenError,
+  IBlogPostRepository,
+  InvalidBlogPostError,
   MAX_CONTENT_LENGTH,
 } from '@api/blog/domain'
 import { ILogger } from '@common/logger'
@@ -7,7 +11,7 @@ import { discardFile, IFileStorage } from '@common/storage'
 
 import { BLOG_IMAGE_UPLOAD_POLICY } from '../../constants'
 import { EditBlogPostCommand, IEditBlogPost } from '../../interfaces'
-import {IContentRenderer, RenderedContent} from '../../ports'
+import { IContentRenderer, RenderedContent } from '../../ports'
 
 export default class EditBlogPostUseCase implements IEditBlogPost {
   constructor(
@@ -32,7 +36,8 @@ export default class EditBlogPostUseCase implements IEditBlogPost {
 
     let rendered: RenderedContent | null = null
     if (changes.contentMarkdown !== undefined) {
-      if (changes.contentMarkdown.length > MAX_CONTENT_LENGTH) throw new InvalidBlogPostError('content')
+      if (changes.contentMarkdown.length > MAX_CONTENT_LENGTH)
+        throw new InvalidBlogPostError('content')
       rendered = this.renderer.render(changes.contentMarkdown)
     }
 

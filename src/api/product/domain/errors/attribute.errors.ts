@@ -1,4 +1,4 @@
-import {ConflictError, NotFoundError, ValidationError} from "@common/errors";
+import { ConflictError, NotFoundError, ValidationError } from '@common/errors'
 
 export class AttributeDefinitionNotFoundError extends NotFoundError {
   constructor(details?: unknown) {

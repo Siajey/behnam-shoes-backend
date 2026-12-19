@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common'
 import { eq, inArray } from 'drizzle-orm'
 
-import { DATABASE} from '@common/di'
+import { DATABASE } from '@common/di'
 import { Database } from '@common/db'
 import { IProductRatingRepository, ProductRating } from '@api/product/domain'
 
@@ -13,7 +13,9 @@ export class ProductRatingRepository implements IProductRatingRepository {
 
   async upsert(productId: string, average: number, count: number): Promise<void> {
     if (count === 0) {
-      await this.db.delete(schema.productRatings).where(eq(schema.productRatings.productId, productId))
+      await this.db
+        .delete(schema.productRatings)
+        .where(eq(schema.productRatings.productId, productId))
       return
     }
 
@@ -28,7 +30,10 @@ export class ProductRatingRepository implements IProductRatingRepository {
     await this.db
       .insert(schema.productRatings)
       .values({ productId, average, count, updatedAt })
-      .onConflictDoUpdate({ target: schema.productRatings.productId, set: { average, count, updatedAt } })
+      .onConflictDoUpdate({
+        target: schema.productRatings.productId,
+        set: { average, count, updatedAt },
+      })
   }
 
   async findByProductIds(productIds: string[]): Promise<Map<string, ProductRating>> {

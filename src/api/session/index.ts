@@ -1,1 +1,1 @@
-export {default as SessionModule} from './session.module'
+export { default as SessionModule } from './session.module'

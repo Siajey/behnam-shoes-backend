@@ -1,2 +1,2 @@
-export * from "./coupon-admin.interface";
-export * from "./discount-admin.interface";
+export * from './coupon-admin.interface'
+export * from './discount-admin.interface'

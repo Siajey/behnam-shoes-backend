@@ -1,5 +1,7 @@
 import {
-  InvalidOrderStatusTransitionError, IOrderRepository, OrderVersionConflictError,
+  InvalidOrderStatusTransitionError,
+  IOrderRepository,
+  OrderVersionConflictError,
 } from '@api/order/domain'
 import { ILogger } from '@common/logger'
 

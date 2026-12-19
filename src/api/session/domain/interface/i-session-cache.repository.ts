@@ -1,7 +1,7 @@
 export interface UserSessionState {
-    updatedAt: string
-    status: string
-    role: string
+  updatedAt: string
+  status: string
+  role: string
 }
 
 export interface ISessionCacheRepository {

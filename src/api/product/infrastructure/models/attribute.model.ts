@@ -2,7 +2,16 @@ import { ATTRIBUTE_TYPES } from '@api/product/domain'
 import { commonTimestamps } from '@common/db'
 import { sql } from 'drizzle-orm'
 import {
-  boolean, check, doublePrecision, index, integer, pgEnum, pgTable, uniqueIndex, uuid, varchar,
+  boolean,
+  check,
+  doublePrecision,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  uniqueIndex,
+  uuid,
+  varchar,
 } from 'drizzle-orm/pg-core'
 
 import { products, productTypeEnum } from './product.model'

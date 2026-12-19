@@ -1,26 +1,24 @@
-import {ICSRFToken} from '@api/auth/application'
-import {ISessionService} from '@api/session//application'
-import {ConfigProvider} from '@common/configuration'
-import {CookieModel} from '@common/api'
+import { ICSRFToken } from '@api/auth/application'
+import { ISessionService } from '@api/session//application'
+import { ConfigProvider } from '@common/configuration'
 
 export class CsrfTokenUsecase implements ICSRFToken {
-    constructor(
-        private readonly sessionService: ISessionService,
-        private readonly configProvider: ConfigProvider,
-    ) {
-    }
+  constructor(
+    private readonly sessionService: ISessionService,
+    private readonly configProvider: ConfigProvider,
+  ) {}
 
-    execute() {
-        const {csrfSecret, csrfToken} = this.sessionService.generateCsrfTokens(
-            this.configProvider.get('CSRF_TOKEN_SECRET') || 'csrf',
-        )
-        const csrfSecretCookie = this.sessionService.generateCsrfCookie(
-            this.configProvider.get('NODE_ENV') === 'production',
-            csrfSecret,
-        )
-        return {
-            cookie: csrfSecretCookie,
-            csrfToken
-        }
+  execute() {
+    const { csrfSecret, csrfToken } = this.sessionService.generateCsrfTokens(
+      this.configProvider.get('CSRF_TOKEN_SECRET') || 'csrf',
+    )
+    const csrfSecretCookie = this.sessionService.generateCsrfCookie(
+      this.configProvider.get('NODE_ENV') === 'production',
+      csrfSecret,
+    )
+    return {
+      cookie: csrfSecretCookie,
+      csrfToken,
     }
+  }
 }

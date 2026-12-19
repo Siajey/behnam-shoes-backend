@@ -22,7 +22,8 @@ export default class AdminListBlogPostsUseCase implements IAdminListBlogPosts {
     const last = posts[posts.length - 1]
     return {
       posts,
-      nextCursor: rows.length > command.pageSize && last ? encodeKeysetCursor(last.updatedAt, last.id) : null,
+      nextCursor:
+        rows.length > command.pageSize && last ? encodeKeysetCursor(last.updatedAt, last.id) : null,
     }
   }
 }

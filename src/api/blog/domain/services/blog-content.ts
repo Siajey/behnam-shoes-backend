@@ -4,7 +4,8 @@ import { InvalidBlogPostError } from '../errors'
 
 const SLUG = /^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u
 
-export const isValidSlug = (slug: string): boolean => slug.length >= 1 && slug.length <= 120 && SLUG.test(slug)
+export const isValidSlug = (slug: string): boolean =>
+  slug.length >= 1 && slug.length <= 120 && SLUG.test(slug)
 
 export function slugify(title: string): string {
   return toLatinDigits(normalizePersianLetters(title.trim()))
@@ -28,7 +29,12 @@ export function estimateReadingMinutes(plainText: string): number {
   return Math.max(1, Math.ceil(words / 200))
 }
 
-export function cleanList(values: readonly string[], maxItems: number, maxLength: number, reason: string): string[] {
+export function cleanList(
+  values: readonly string[],
+  maxItems: number,
+  maxLength: number,
+  reason: string,
+): string[] {
   const seen = new Set<string>()
   for (const value of values) {
     const cleaned = normalizePersianLetters(value.trim().replace(/\s+/g, ' '))

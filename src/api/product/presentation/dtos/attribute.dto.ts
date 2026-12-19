@@ -8,7 +8,11 @@ const optionValue = z.string().trim().min(1, invalid).max(50, invalid)
 const MAX_OPTIONS = 200
 
 const newOption = z.object({ value: optionValue, label: requiredText(100) })
-const existingOption = z.object({ id: uuidSchema.optional(), value: optionValue, label: requiredText(100) })
+const existingOption = z.object({
+  id: uuidSchema.optional(),
+  value: optionValue,
+  label: requiredText(100),
+})
 
 const unit = requiredText(20)
 const position = z.number(invalid).int(invalid).min(0, invalid)

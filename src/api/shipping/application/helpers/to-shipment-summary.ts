@@ -3,7 +3,10 @@ import { Shipment } from '@api/shipping/domain'
 import { ShipmentSummary } from '../interfaces'
 import { IShippingCarrierRegistry } from '../ports'
 
-export function toShipmentSummary(shipment: Shipment, registry: IShippingCarrierRegistry): ShipmentSummary {
+export function toShipmentSummary(
+  shipment: Shipment,
+  registry: IShippingCarrierRegistry,
+): ShipmentSummary {
   const carrier = registry.has(shipment.carrier) ? registry.get(shipment.carrier) : null
   return {
     orderId: shipment.orderId,

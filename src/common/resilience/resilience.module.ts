@@ -10,17 +10,17 @@ import { PassThroughCircuitBreakerFactory } from './pass-through-circuit-breaker
 
 @Global()
 @Module({
-    imports: [CustomConfigModule],
-    providers: [
-        {
-            provide: CIRCUIT_BREAKER_FACTORY,
-            inject: [CONFIG_PROVIDER, APP_LOGGER_SERVICE],
-            useFactory: (config: ConfigProvider, logger: ILogger): ICircuitBreakerFactory =>
-                config.getOptional('CIRCUIT_BREAKER_ENABLED') === 'false'
-                    ? new PassThroughCircuitBreakerFactory()
-                    : new OpossumCircuitBreakerFactory(logger),
-        },
-    ],
-    exports: [CIRCUIT_BREAKER_FACTORY],
+  imports: [CustomConfigModule],
+  providers: [
+    {
+      provide: CIRCUIT_BREAKER_FACTORY,
+      inject: [CONFIG_PROVIDER, APP_LOGGER_SERVICE],
+      useFactory: (config: ConfigProvider, logger: ILogger): ICircuitBreakerFactory =>
+        config.getOptional('CIRCUIT_BREAKER_ENABLED') === 'false'
+          ? new PassThroughCircuitBreakerFactory()
+          : new OpossumCircuitBreakerFactory(logger),
+    },
+  ],
+  exports: [CIRCUIT_BREAKER_FACTORY],
 })
 export default class ResilienceModule {}

@@ -1,5 +1,7 @@
 import {
-  AttributeDefinition, AttributeDefinitionNotFoundError, IAttributeDefinitionRepository,
+  AttributeDefinition,
+  AttributeDefinitionNotFoundError,
+  IAttributeDefinitionRepository,
 } from '@api/product/domain'
 
 import { IGetAttribute } from '../../../interfaces'

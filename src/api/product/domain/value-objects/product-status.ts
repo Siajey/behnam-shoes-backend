@@ -5,7 +5,7 @@ export const PRODUCT_TYPES = ['shoe'] as const
 export type ProductType = (typeof PRODUCT_TYPES)[number]
 
 export const ALLOWED_STATUS_TRANSITIONS: Record<ProductStatus, ProductStatus[]> = {
-    draft: ['published', 'archived'],
-    published: ['draft', 'archived'],
-    archived: ['draft'],
+  draft: ['published', 'archived'],
+  published: ['draft', 'archived'],
+  archived: ['draft'],
 }

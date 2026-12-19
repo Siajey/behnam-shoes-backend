@@ -1,19 +1,42 @@
-import { Body, Controller, Delete, Get, HttpStatus, Inject, Param, Patch, Post, Query } from '@nestjs/common'
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpStatus,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common'
 
 import {
-  ICreateManualVariant, IDeleteManualVariant, IEditVariant, IListVariants, IReleaseVariantOverride,
+  ICreateManualVariant,
+  IDeleteManualVariant,
+  IEditVariant,
+  IListVariants,
+  IReleaseVariantOverride,
 } from '@api/product/application'
 import { User } from '@api/users/domain'
 import { SuccessResponse } from '@common/api'
 import { AdminOnly, AdminWriteOnly, ReqUser } from '@common/decorator'
 import {
-  CREATE_MANUAL_VARIANT, DELETE_MANUAL_VARIANT, EDIT_VARIANT, LIST_VARIANTS, RELEASE_VARIANT_OVERRIDE,
+  CREATE_MANUAL_VARIANT,
+  DELETE_MANUAL_VARIANT,
+  EDIT_VARIANT,
+  LIST_VARIANTS,
+  RELEASE_VARIANT_OVERRIDE,
 } from '@common/di'
-import { ZodValidationPipe,uuidSchema } from '@common/validations'
+import { ZodValidationPipe, uuidSchema } from '@common/validations'
 
 import {
-  CreateManualVariantBody, CreateManualVariantSchema, EditVariantBody, EditVariantSchema,
-  ListVariantsQuery, ListVariantsQuerySchema,
+  CreateManualVariantBody,
+  CreateManualVariantSchema,
+  EditVariantBody,
+  EditVariantSchema,
+  ListVariantsQuery,
+  ListVariantsQuerySchema,
 } from '../../dtos'
 import { VariantPresenter } from '../../presenters'
 
@@ -31,7 +54,9 @@ export default class AdminVariantManageController {
 
   @Get()
   @AdminOnly()
-  async listController(@Query(new ZodValidationPipe(ListVariantsQuerySchema)) query: ListVariantsQuery) {
+  async listController(
+    @Query(new ZodValidationPipe(ListVariantsQuerySchema)) query: ListVariantsQuery,
+  ) {
     const page = await this.listVariants.execute(query)
     return new SuccessResponse({
       messageObj: { message: 'common.variant.listSuccess' },

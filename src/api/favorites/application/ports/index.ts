@@ -1,1 +1,1 @@
-export * from "./product-catalog.port";
+export * from './product-catalog.port'

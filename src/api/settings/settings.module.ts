@@ -11,6 +11,9 @@ import { AdminSettingsController, SettingsController } from './presentation'
 @Module({
   imports: [DatabaseModule, FilesModule, SessionModule],
   controllers: [SettingsController, AdminSettingsController],
-  providers: [{ provide: SETTING_REPOSITORY, useClass: SettingRepository }, ...SettingsUseCaseProviders],
+  providers: [
+    { provide: SETTING_REPOSITORY, useClass: SettingRepository },
+    ...SettingsUseCaseProviders,
+  ],
 })
 export class SettingsModule {}

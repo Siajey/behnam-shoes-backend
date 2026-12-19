@@ -1,2 +1,2 @@
-export * from "./discount";
-export * from "./coupon";
+export * from './discount'
+export * from './coupon'

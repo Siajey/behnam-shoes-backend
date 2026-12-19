@@ -1,1 +1,1 @@
-export * from "./discount.mapper";
+export * from './discount.mapper'

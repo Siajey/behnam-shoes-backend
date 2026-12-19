@@ -20,9 +20,7 @@ const { addresses } = addressSchema
 const { profiles } = profileSchema
 
 type Schema = typeof addressSchema & typeof profileSchema
-type Transaction = Parameters<
-  Parameters<Database<Schema>['transaction']>[0]
->[0]
+type Transaction = Parameters<Parameters<Database<Schema>['transaction']>[0]>[0]
 
 @Injectable()
 export class AddressRepository implements IAddressRepository {
@@ -62,11 +60,7 @@ export class AddressRepository implements IAddressRepository {
     })
   }
 
-  async update(
-    userId: string,
-    addressId: string,
-    input: UpdateAddressInput,
-  ): Promise<Address> {
+  async update(userId: string, addressId: string, input: UpdateAddressInput): Promise<Address> {
     const [row] = await this.db
       .update(addresses)
       .set({ ...AddressMapper.toUpdate(input), updatedAt: new Date() })
@@ -83,9 +77,7 @@ export class AddressRepository implements IAddressRepository {
       const [target] = await tx
         .select({ id: addresses.id })
         .from(addresses)
-        .where(
-          and(eq(addresses.id, addressId), eq(addresses.profileId, profileId)),
-        )
+        .where(and(eq(addresses.id, addressId), eq(addresses.profileId, profileId)))
       if (!target) throw this.notFound()
 
       await this.clearDefault(tx, profileId)
@@ -104,9 +96,7 @@ export class AddressRepository implements IAddressRepository {
 
       const [deleted] = await tx
         .delete(addresses)
-        .where(
-          and(eq(addresses.id, addressId), eq(addresses.profileId, profileId)),
-        )
+        .where(and(eq(addresses.id, addressId), eq(addresses.profileId, profileId)))
         .returning()
       if (!deleted) throw this.notFound()
 
@@ -131,10 +121,7 @@ export class AddressRepository implements IAddressRepository {
   private ownedBy(userId: string) {
     return inArray(
       addresses.profileId,
-      this.db
-        .select({ id: profiles.id })
-        .from(profiles)
-        .where(eq(profiles.userId, userId)),
+      this.db.select({ id: profiles.id }).from(profiles).where(eq(profiles.userId, userId)),
     )
   }
 
@@ -144,10 +131,7 @@ export class AddressRepository implements IAddressRepository {
     createIfMissing = false,
   ): Promise<string> {
     if (createIfMissing)
-      await tx
-        .insert(profiles)
-        .values({ userId })
-        .onConflictDoNothing({ target: profiles.userId })
+      await tx.insert(profiles).values({ userId }).onConflictDoNothing({ target: profiles.userId })
 
     const [profile] = await tx
       .select({ id: profiles.id })
@@ -162,9 +146,7 @@ export class AddressRepository implements IAddressRepository {
     return tx
       .update(addresses)
       .set({ isDefault: false, updatedAt: new Date() })
-      .where(
-        and(eq(addresses.profileId, profileId), eq(addresses.isDefault, true)),
-      )
+      .where(and(eq(addresses.profileId, profileId), eq(addresses.isDefault, true)))
   }
 
   private notFound() {
