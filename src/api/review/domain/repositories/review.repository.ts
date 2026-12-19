@@ -10,8 +10,8 @@ export interface ReviewListQuery {
 }
 
 export interface ReviewPageRow {
-    review: Review
-    createdAtRaw: string
+  review: Review
+  createdAtRaw: string
 }
 
 export interface IReviewRepository {

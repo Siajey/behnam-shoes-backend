@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it, jest } from '@jest/globals'
 import { HttpStatus } from '@nestjs/common'
 
 import { TestContext, testContextE2e } from './test-context.e2e'
-import { IUserRepository, User, UserRole, UserStatus } from '@api/users/domain'
+import { IUserRepository, UserRole, UserStatus } from '@api/users/domain'
 import { LogMeta } from '@common/logger'
 import { createUser, loginWithOtp } from '../util/test.util'
 
@@ -38,19 +38,17 @@ describe('Logger (e2e)', () => {
   function captureLogs(): CapturedLogs {
     const written: string[] = []
 
-    const stdoutSpy = jest
-      .spyOn(process.stdout, 'write')
-      .mockImplementation((chunk) => {
-        written.push(
-          typeof chunk === 'string'
-            ? chunk
-            : Buffer.isBuffer(chunk)
-              ? chunk.toString()
-              : Buffer.from(chunk).toString(),
-        )
+    const stdoutSpy = jest.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+      written.push(
+        typeof chunk === 'string'
+          ? chunk
+          : Buffer.isBuffer(chunk)
+            ? chunk.toString()
+            : Buffer.from(chunk).toString(),
+      )
 
-        return true
-      })
+      return true
+    })
 
     return {
       getLogs: () =>
@@ -122,15 +120,9 @@ describe('Logger (e2e)', () => {
 
         const logs = getLogs()
 
-        const sessionLog = logs.find(
-          (log) => log.module === 'SessionValidator',
-        )
+        const sessionLog = logs.find((log) => log.module === 'SessionValidator')
 
-        const requestLog = logs.find(
-          (log) =>
-            log.res &&
-            log.req?.url === '/users/me',
-        )
+        const requestLog = logs.find((log) => log.res && log.req?.url === '/users/me')
 
         expect(sessionLog).toMatchObject({
           level: 'warn',
@@ -160,13 +152,10 @@ describe('Logger (e2e)', () => {
 
   describe('CSRF validation', () => {
     it('logs a CSRF activation failure', async () => {
-      const user = await createUser(
-        userRepository,
-          {
-              status: UserStatus.ACTIVE,
-              role: UserRole.ADMIN,
-          }
-      )
+      const user = await createUser(userRepository, {
+        status: UserStatus.ACTIVE,
+        role: UserRole.ADMIN,
+      })
 
       const { cookies } = await loginWithOtp(app, user)
 
@@ -177,14 +166,9 @@ describe('Logger (e2e)', () => {
           cookies,
         })
 
-        expect([
-          HttpStatus.FORBIDDEN,
-          HttpStatus.UNAUTHORIZED,
-        ]).toContain(res.statusCode)
+        expect([HttpStatus.FORBIDDEN, HttpStatus.UNAUTHORIZED]).toContain(res.statusCode)
 
-        const csrfLog = getLogs().find(
-          (log) => log.module === 'CSRFGuard',
-        )
+        const csrfLog = getLogs().find((log) => log.module === 'CSRFGuard')
 
         expect(csrfLog).toMatchObject({
           level: 'warn',
@@ -211,15 +195,9 @@ describe('Logger (e2e)', () => {
           ),
         )
 
-        expect(
-          responses.some(
-            (res) => res.statusCode === HttpStatus.TOO_MANY_REQUESTS,
-          ),
-        ).toBe(true)
+        expect(responses.some((res) => res.statusCode === HttpStatus.TOO_MANY_REQUESTS)).toBe(true)
 
-        const rateLimitLog = getLogs().find(
-          (log) => log.module === 'CustomThrottlerGuard',
-        )
+        const rateLimitLog = getLogs().find((log) => log.module === 'CustomThrottlerGuard')
 
         expect(rateLimitLog).toMatchObject({
           level: 'warn',

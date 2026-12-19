@@ -1,1 +1,1 @@
-export * from "./discount.errors";
+export * from './discount.errors'

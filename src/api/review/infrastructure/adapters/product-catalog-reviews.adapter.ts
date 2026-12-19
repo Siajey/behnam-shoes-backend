@@ -7,7 +7,8 @@ import { IReviewProductCatalog } from '@api/review/application'
 @Injectable()
 export class ProductCatalogReviews implements IReviewProductCatalog {
   constructor(
-    @Inject(GET_PUBLISHED_PRODUCTS_BY_IDS) private readonly getPublished: IGetPublishedProductsByIds,
+    @Inject(GET_PUBLISHED_PRODUCTS_BY_IDS)
+    private readonly getPublished: IGetPublishedProductsByIds,
   ) {}
 
   async isPublished(productId: string): Promise<boolean> {

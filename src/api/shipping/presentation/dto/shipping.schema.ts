@@ -2,7 +2,10 @@ import { isNonEmptyBody, requiredText, uuidSchema } from '@common/validations'
 import { z } from 'zod'
 
 const invalid = { error: 'errors.validation.invalidFieldValue' }
-const slug = z.string().trim().regex(/^[a-z][a-z0-9_]{1,29}$/, invalid)
+const slug = z
+  .string()
+  .trim()
+  .regex(/^[a-z][a-z0-9_]{1,29}$/, invalid)
 const fee = z.number(invalid).int(invalid).min(0, invalid)
 
 export const ShippingOptionsQuerySchema = z.object({ addressId: uuidSchema })

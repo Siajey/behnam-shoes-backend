@@ -3,10 +3,10 @@ import { CouponLimitReachedError, ICouponRedemptionRepository } from '@api/disco
 import { IReserveCoupon, ReserveCouponCommand } from '../../interfaces'
 
 export default class ReserveCouponUseCase implements IReserveCoupon {
-    constructor(private readonly redemptions: ICouponRedemptionRepository) {}
+  constructor(private readonly redemptions: ICouponRedemptionRepository) {}
 
-    async execute(command: ReserveCouponCommand): Promise<void> {
-        const outcome = await this.redemptions.reserveIfAllowed(command)
-        if (outcome !== 'reserved') throw new CouponLimitReachedError(outcome)
-    }
+  async execute(command: ReserveCouponCommand): Promise<void> {
+    const outcome = await this.redemptions.reserveIfAllowed(command)
+    if (outcome !== 'reserved') throw new CouponLimitReachedError(outcome)
+  }
 }

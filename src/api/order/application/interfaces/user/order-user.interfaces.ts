@@ -1,12 +1,12 @@
 import { Order, OrderPage } from '@api/order/domain'
 import { ListQuery } from '@common/dto'
-import { OrderShipmentInfo } from "../../ports"
+import { OrderShipmentInfo } from '../../ports'
 
 export interface PlaceOrderCommand {
-    addressId: string
-    shippingMethod: string
-    idempotencyKey: string
-    expectedTotal?: number
+  addressId: string
+  shippingMethod: string
+  idempotencyKey: string
+  expectedTotal?: number
 }
 
 export interface IPlaceOrder {
@@ -19,10 +19,10 @@ export interface ICancelMyOrder {
   execute(orderId: string, userId: string): Promise<Order>
 }
 export interface OrderDetail {
-    order: Order
-    shipment: OrderShipmentInfo | null
+  order: Order
+  shipment: OrderShipmentInfo | null
 }
 
 export interface IGetMyOrder {
-    execute(orderId: string, userId: string): Promise<OrderDetail>
+  execute(orderId: string, userId: string): Promise<OrderDetail>
 }

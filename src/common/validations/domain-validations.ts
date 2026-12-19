@@ -4,6 +4,6 @@ export const isUuid = (value: unknown): value is string =>
   typeof value === 'string' && UUID_REGEX.test(value)
 
 export const isIranianMobile = (val: string): boolean => {
-    const cleaned = val.replace(/\D/g, '')
-    return /^09\d{9}$/.test(cleaned) || /^9\d{9}$/.test(cleaned)
+  const cleaned = val.replace(/\D/g, '')
+  return /^09\d{9}$/.test(cleaned) || /^9\d{9}$/.test(cleaned)
 }

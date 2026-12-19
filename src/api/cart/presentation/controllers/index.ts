@@ -1,1 +1,1 @@
-export {default as CartController} from './cart.controller';
+export { default as CartController } from './cart.controller'

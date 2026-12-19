@@ -5,7 +5,9 @@ import { z } from 'zod'
 
 const invalid = { error: 'errors.validation.invalidFieldValue' }
 
-const instant = z.iso.datetime({ offset: true, error: 'errors.validation.invalidFieldValue' }).transform((v) => new Date(v))
+const instant = z.iso
+  .datetime({ offset: true, error: 'errors.validation.invalidFieldValue' })
+  .transform((v) => new Date(v))
 
 const slug = z.string().trim().toLowerCase().refine(isValidSlug, invalid)
 const content = z.string(invalid).max(MAX_CONTENT_LENGTH, invalid)

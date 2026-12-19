@@ -1,10 +1,7 @@
 import { IFileStorage, UploadTarget } from '@common/storage'
 
 import { PRODUCT_IMAGE_UPLOAD_POLICY } from '../../../constants'
-import {
-  CreateProductImageUploadCommand,
-  ICreateProductImageUpload,
-} from '../../../interfaces'
+import { CreateProductImageUploadCommand, ICreateProductImageUpload } from '../../../interfaces'
 
 export default class CreateProductImageUploadUseCase implements ICreateProductImageUpload {
   constructor(private readonly storage: IFileStorage) {}

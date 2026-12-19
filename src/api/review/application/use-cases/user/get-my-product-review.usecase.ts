@@ -12,7 +12,8 @@ export default class GetMyProductReviewUseCase implements IGetMyProductReview {
   ) {}
 
   async execute(productId: string, userId: string): Promise<MyProductReview> {
-    if (!(await this.catalog.isPublished(productId))) throw new ReviewProductNotFoundError(productId)
+    if (!(await this.catalog.isPublished(productId)))
+      throw new ReviewProductNotFoundError(productId)
 
     const review = await this.reviews.findByUserAndProduct(userId, productId)
     if (review) return { review, canReview: false }

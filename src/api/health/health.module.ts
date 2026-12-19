@@ -11,16 +11,8 @@ import { SenderModule } from '@common/sender'
 import { DatabaseModule } from '@common/db'
 
 @Module({
-  imports: [
-    TerminusModule,
-    SessionModule,
-    SenderModule,
-    DatabaseModule,
-  ],
+  imports: [TerminusModule, SessionModule, SenderModule, DatabaseModule],
   controllers: [HealthController],
-  providers: [
-    RedisHealthIndicator,
-    DatabaseHealthIndicator,
-  ],
+  providers: [RedisHealthIndicator, DatabaseHealthIndicator],
 })
 export class HealthModule {}

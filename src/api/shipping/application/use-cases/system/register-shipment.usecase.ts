@@ -1,6 +1,11 @@
 import {
-  IShipmentRepository, IShippingMethodRepository, InvalidTrackingCodeError, normalizeTrackingCode,
-  Shipment, ShipmentVersionConflictError, ShippingMethodNotFoundError,
+  IShipmentRepository,
+  IShippingMethodRepository,
+  InvalidTrackingCodeError,
+  normalizeTrackingCode,
+  Shipment,
+  ShipmentVersionConflictError,
+  ShippingMethodNotFoundError,
 } from '@api/shipping/domain'
 
 import { toShipmentSummary, withShipmentRetry } from '../../helpers'

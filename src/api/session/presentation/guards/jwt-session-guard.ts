@@ -1,9 +1,4 @@
-import {
-  CanActivate,
-  ExecutionContext,
-  Inject,
-  Injectable,
-} from '@nestjs/common'
+import { CanActivate, ExecutionContext, Inject, Injectable } from '@nestjs/common'
 
 import { deserializeCookies } from '@common/util'
 import { AUTH_SESSION_VALIDATOR } from '@common/di'
@@ -19,9 +14,7 @@ export class JwtSessionGuard implements CanActivate {
   async canActivate(context: ExecutionContext) {
     const req = context.switchToHttp().getRequest()
     const rawSetCookie = req.headers['set-cookie']
-    const token =
-      req.cookies?.['access_token'] ||
-      deserializeCookies(rawSetCookie)['access_token']
+    const token = req.cookies?.['access_token'] || deserializeCookies(rawSetCookie)['access_token']
     req.user = await this.validateUserSession.execute(token)
     return true
   }

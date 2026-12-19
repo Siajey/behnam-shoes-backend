@@ -8,7 +8,9 @@ import { DatabaseModule } from '@common/db'
 import { BLOG_CONTENT_RENDERER, BLOG_POST_REPOSITORY, CONFIG_PROVIDER } from '@common/di'
 
 import {
-  BlogPostRepository, BlogUseCaseProviders, MarkdownItContentRenderer,
+  BlogPostRepository,
+  BlogUseCaseProviders,
+  MarkdownItContentRenderer,
 } from './infrastructure'
 import { AdminBlogController, BlogController } from './presentation'
 
@@ -20,7 +22,8 @@ import { AdminBlogController, BlogController } from './presentation'
     {
       provide: BLOG_CONTENT_RENDERER,
       inject: [CONFIG_PROVIDER],
-      useFactory: (config: ConfigProvider) => new MarkdownItContentRenderer(config.get('STORAGE_PUBLIC_BASE_URL')),
+      useFactory: (config: ConfigProvider) =>
+        new MarkdownItContentRenderer(config.get('STORAGE_PUBLIC_BASE_URL')),
     },
     ...BlogUseCaseProviders,
   ],

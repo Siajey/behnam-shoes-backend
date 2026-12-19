@@ -6,7 +6,9 @@ import { EXPIRE_UNPAID_ORDERS } from '@common/di'
 
 @Injectable()
 export class ExpireUnpaidOrdersJob {
-  constructor(@Inject(EXPIRE_UNPAID_ORDERS) private readonly expireUnpaidOrders: IExpireUnpaidOrders) {}
+  constructor(
+    @Inject(EXPIRE_UNPAID_ORDERS) private readonly expireUnpaidOrders: IExpireUnpaidOrders,
+  ) {}
 
   @Cron(CronExpression.EVERY_MINUTE)
   async run(): Promise<void> {

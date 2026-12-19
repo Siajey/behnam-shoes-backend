@@ -1,4 +1,8 @@
-import { IVariantRepository, VariantNotDeletableError, VariantNotFoundError } from '@api/product/domain'
+import {
+  IVariantRepository,
+  VariantNotDeletableError,
+  VariantNotFoundError,
+} from '@api/product/domain'
 import { ILogger } from '@common/logger'
 
 import { IDeleteManualVariant } from '../../../interfaces'

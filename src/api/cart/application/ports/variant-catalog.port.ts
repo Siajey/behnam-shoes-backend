@@ -1,5 +1,5 @@
-import {PurchasableVariant} from "@api/cart/domain";
+import { PurchasableVariant } from '@api/cart/domain'
 
 export interface IVariantCatalog {
-    findByIds(variantIds: string[]): Promise<PurchasableVariant[]>
+  findByIds(variantIds: string[]): Promise<PurchasableVariant[]>
 }

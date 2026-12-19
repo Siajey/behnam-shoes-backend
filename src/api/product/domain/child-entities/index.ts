@@ -1,1 +1,1 @@
-export * from "./shoe-product";
+export * from './shoe-product'

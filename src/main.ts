@@ -5,10 +5,11 @@ import fastifySecureSession from '@fastify/secure-session'
 import multipart from '@fastify/multipart'
 import { Logger } from 'nestjs-pino'
 import process from 'node:process'
+import { randomUUID } from 'node:crypto'
 
 import { AppModule } from './app.module'
 import { GlobalExceptionFilter } from '@common/errors'
-import { applyCors, applyHelmet } from '@common/security'
+import { applyCors, applyHelmet, readSecret } from '@common/security'
 import { ApiResponseInterceptor } from '@common/api'
 import { APP_LOGGER_SERVICE, CONFIG_PROVIDER } from '@common/di'
 import { NestConfigProvider } from '@common/configuration'
@@ -46,7 +47,7 @@ async function bootstrap() {
     const globalApiResponseInterceptor = app.get(ApiResponseInterceptor)
     const isProd = configService.get('NODE_ENV') === 'production'
     await app.register(fastifySecureSession, {
-      secret: configService.get('SESSION_SECRET_CURRENT'),
+      secret: readSecret(`${process.env.APP_NAME}_SESSION_SECRET_CURRENT`) ?? randomUUID(),
       salt: configService.get('SESSION_SALT'),
       expiry: 1, // We want to expire this because we have our session implementation
       cookie: {

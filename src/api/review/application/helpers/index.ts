@@ -1,1 +1,1 @@
-export * from "./review-pagination";
+export * from './review-pagination'

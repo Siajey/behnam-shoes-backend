@@ -59,7 +59,11 @@ export interface BlogPostChanges {
   metaDescription?: string | null
 }
 
-const optionalText = (value: string | null | undefined, max: number, reason: string): string | null => {
+const optionalText = (
+  value: string | null | undefined,
+  max: number,
+  reason: string,
+): string | null => {
   const text = normalizePersianLetters((value ?? '').trim())
   if (text.length === 0) return null
   if (text.length > max) throw new InvalidBlogPostError(reason)
@@ -117,32 +121,74 @@ export class BlogPost {
     return new BlogPost(props)
   }
 
-  get id() { return this.props.id }
-  get title() { return this.props.title }
-  get slug() { return this.props.slug }
-  get contentMarkdown() { return this.props.contentMarkdown }
-  get contentHtml() { return this.props.contentHtml }
-  get excerpt() { return this.props.excerpt }
-  get readingMinutes() { return this.props.readingMinutes }
-  get coverImageKey() { return this.props.coverImageKey }
-  get tags(): readonly string[] { return this.props.tags }
-  get keywords(): readonly string[] { return this.props.keywords }
-  get metaTitle() { return this.props.metaTitle }
-  get metaDescription() { return this.props.metaDescription }
-  get status() { return this.props.status }
-  get publishedAt() { return this.props.publishedAt }
-  get createdBy() { return this.props.createdBy }
-  get updatedBy() { return this.props.updatedBy }
-  get createdAt() { return this.props.createdAt }
-  get updatedAt() { return this.props.updatedAt }
+  get id() {
+    return this.props.id
+  }
+  get title() {
+    return this.props.title
+  }
+  get slug() {
+    return this.props.slug
+  }
+  get contentMarkdown() {
+    return this.props.contentMarkdown
+  }
+  get contentHtml() {
+    return this.props.contentHtml
+  }
+  get excerpt() {
+    return this.props.excerpt
+  }
+  get readingMinutes() {
+    return this.props.readingMinutes
+  }
+  get coverImageKey() {
+    return this.props.coverImageKey
+  }
+  get tags(): readonly string[] {
+    return this.props.tags
+  }
+  get keywords(): readonly string[] {
+    return this.props.keywords
+  }
+  get metaTitle() {
+    return this.props.metaTitle
+  }
+  get metaDescription() {
+    return this.props.metaDescription
+  }
+  get status() {
+    return this.props.status
+  }
+  get publishedAt() {
+    return this.props.publishedAt
+  }
+  get createdBy() {
+    return this.props.createdBy
+  }
+  get updatedBy() {
+    return this.props.updatedBy
+  }
+  get createdAt() {
+    return this.props.createdAt
+  }
+  get updatedAt() {
+    return this.props.updatedAt
+  }
 
-  edit(changes: BlogPostChanges, rendered: RenderedBody | null, actorId: string, now: Date = new Date()): void {
+  edit(
+    changes: BlogPostChanges,
+    rendered: RenderedBody | null,
+    actorId: string,
+    now: Date = new Date(),
+  ): void {
     const p = this.props
 
     if (changes.title !== undefined) p.title = cleanTitle(changes.title)
     if (changes.slug !== undefined) p.slug = cleanSlug(changes.slug)
     if (changes.contentMarkdown !== undefined) {
-      if (changes.contentMarkdown.length > MAX_CONTENT_LENGTH || !rendered) throw new InvalidBlogPostError('content')
+      if (changes.contentMarkdown.length > MAX_CONTENT_LENGTH || !rendered)
+        throw new InvalidBlogPostError('content')
       p.contentMarkdown = changes.contentMarkdown
       p.contentHtml = rendered.html
       p.excerpt = makeExcerpt(rendered.plainText)
@@ -151,7 +197,8 @@ export class BlogPost {
     if (changes.coverImageKey !== undefined) p.coverImageKey = cleanCover(changes.coverImageKey)
     if (changes.tags !== undefined) p.tags = cleanList(changes.tags, 10, 30, 'tags')
     if (changes.keywords !== undefined) p.keywords = cleanList(changes.keywords, 15, 40, 'keywords')
-    if (changes.metaTitle !== undefined) p.metaTitle = optionalText(changes.metaTitle, 70, 'metaTitle')
+    if (changes.metaTitle !== undefined)
+      p.metaTitle = optionalText(changes.metaTitle, 70, 'metaTitle')
     if (changes.metaDescription !== undefined) {
       p.metaDescription = optionalText(changes.metaDescription, 300, 'metaDescription')
     }
@@ -176,6 +223,10 @@ export class BlogPost {
   }
 
   isPublicAt(now: Date): boolean {
-    return this.props.status === 'published' && this.props.publishedAt !== null && this.props.publishedAt <= now
+    return (
+      this.props.status === 'published' &&
+      this.props.publishedAt !== null &&
+      this.props.publishedAt <= now
+    )
   }
 }

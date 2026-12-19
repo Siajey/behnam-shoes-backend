@@ -1,1 +1,1 @@
-export * from "./favorite.mapper";
+export * from './favorite.mapper'

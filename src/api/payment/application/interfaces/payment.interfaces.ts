@@ -1,54 +1,54 @@
-import {Payment, PaymentStatus} from '@api/payment/domain'
+import { Payment, PaymentStatus } from '@api/payment/domain'
 
 export interface StartPaymentCommand {
-    orderId: string;
-    gateway?: string
+  orderId: string
+  gateway?: string
 }
 
 export interface StartPaymentResult {
-    paymentId: string;
-    redirectUrl: string
+  paymentId: string
+  redirectUrl: string
 }
 
 export interface PaymentCallbackCommand {
-    gateway: string;
-    params: Record<string, string>
+  gateway: string
+  params: Record<string, string>
 }
 
 export interface PaymentOutcome {
-    paymentId: string;
-    orderId: string;
-    status: PaymentStatus
+  paymentId: string
+  orderId: string
+  status: PaymentStatus
 }
 
 export interface ReconcileResult {
-    checked: number;
-    paid: number;
-    failed: number;
-    expired: number;
-    ordersSynced: number
+  checked: number
+  paid: number
+  failed: number
+  expired: number
+  ordersSynced: number
 }
 
 export interface IStartPayment {
-    execute(command: StartPaymentCommand, userId: string): Promise<StartPaymentResult>
+  execute(command: StartPaymentCommand, userId: string): Promise<StartPaymentResult>
 }
 
 export interface IGetPaymentStatus {
-    execute(paymentId: string, userId: string): Promise<Payment>
+  execute(paymentId: string, userId: string): Promise<Payment>
 }
 
 export interface IHandlePaymentCallback {
-    execute(command: PaymentCallbackCommand): Promise<PaymentOutcome>
+  execute(command: PaymentCallbackCommand): Promise<PaymentOutcome>
 }
 
 export interface IConfirmPayment {
-    execute(paymentId: string): Promise<PaymentOutcome>
+  execute(paymentId: string): Promise<PaymentOutcome>
 }
 
 export interface IReconcilePayments {
-    execute(): Promise<ReconcileResult>
+  execute(): Promise<ReconcileResult>
 }
 
 export interface IListOrderPayments {
-    execute(orderId: string): Promise<Payment[]>
+  execute(orderId: string): Promise<Payment[]>
 }

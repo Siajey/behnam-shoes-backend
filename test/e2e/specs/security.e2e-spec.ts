@@ -56,8 +56,6 @@ describe('Security (e2e)', () => {
     expect(result.headers['x-content-type-options']).toBe('nosniff')
     expect(result.headers['referrer-policy']).toBeDefined()
     expect(result.headers['x-xss-protection']).toBeDefined()
-    expect(result.headers['content-security-policy']).toContain(
-      "default-src 'self'",
-    )
+    expect(result.headers['content-security-policy']).toContain("default-src 'self'")
   })
 })

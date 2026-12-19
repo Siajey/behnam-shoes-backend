@@ -1,1 +1,1 @@
-export * from "./pricing-system.interface";
+export * from './pricing-system.interface'

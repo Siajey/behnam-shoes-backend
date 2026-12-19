@@ -17,12 +17,7 @@ import { SuccessResponse } from '@common/api'
 import { CSRFGuard, JwtSessionGuard, RolesGuard } from '@api/session/presentation'
 import { Roles } from '@common/decorator'
 import { ZodValidationPipe } from '@common/validations'
-import {
-  CreateUserDto,
-  CreateUserSchema,
-  UpdateUserDto,
-  UpdateUserSchema,
-} from '../dto'
+import { CreateUserDto, CreateUserSchema, UpdateUserDto, UpdateUserSchema } from '../dto'
 import { User, UserRole } from '@api/users/domain'
 import {
   ICountUsers,
@@ -62,9 +57,7 @@ export default class UserController {
 
   @UseGuards(CSRFGuard)
   @Post('/')
-  async createUserController(
-    @Body(new ZodValidationPipe(CreateUserSchema)) body: CreateUserDto,
-  ) {
+  async createUserController(@Body(new ZodValidationPipe(CreateUserSchema)) body: CreateUserDto) {
     const user = await this.createUser.execute(body as unknown as User)
 
     return new SuccessResponse({
@@ -151,10 +144,7 @@ export default class UserController {
 
   @UseGuards(CSRFGuard)
   @Patch('/:id')
-  async updateUserController(
-    @Param('id') id: string,
-    @Body() body: UpdateUserDto,
-  ) {
+  async updateUserController(@Param('id') id: string, @Body() body: UpdateUserDto) {
     const parsedBody = UpdateUserSchema.parse(body)
     const updatedUser = await this.updateUser.execute({
       ...(parsedBody as Partial<User>),

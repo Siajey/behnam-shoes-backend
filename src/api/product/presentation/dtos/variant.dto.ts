@@ -5,13 +5,13 @@ import { cursorSchema, pageSizeSchema, uuidSchema } from '@common/validations'
 import { NewProductSchema } from './product.dto'
 
 const variantIds = z
-    .array(uuidSchema)
-    .min(1, { error: 'errors.validation.minItems' })
-    .max(200, { error: 'errors.validation.maxItems' })
+  .array(uuidSchema)
+  .min(1, { error: 'errors.validation.minItems' })
+  .max(200, { error: 'errors.validation.maxItems' })
 
 export const UnassignedVariantsQuerySchema = z.object({
-    pageSize: pageSizeSchema.optional(),
-    nextCursor: cursorSchema.optional(),
+  pageSize: pageSizeSchema.optional(),
+  nextCursor: cursorSchema.optional(),
 })
 export type UnassignedVariantsQuery = z.infer<typeof UnassignedVariantsQuerySchema>
 

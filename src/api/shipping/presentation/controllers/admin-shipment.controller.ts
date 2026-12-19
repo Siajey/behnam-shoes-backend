@@ -4,7 +4,7 @@ import { IRefreshShipment } from '@api/shipping/application'
 import { SuccessResponse } from '@common/api'
 import { AdminWriteOnly } from '@common/decorator'
 import { REFRESH_SHIPMENT } from '@common/di'
-import { ZodValidationPipe,uuidSchema } from '@common/validations'
+import { ZodValidationPipe, uuidSchema } from '@common/validations'
 
 import { ShipmentPresenter } from '../presenters'
 

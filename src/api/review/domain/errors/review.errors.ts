@@ -14,13 +14,21 @@ export class ReviewAlreadyExistsError extends ConflictError {
 
 export class ReviewPurchaseRequiredError extends AppError {
   constructor() {
-    super({ message: 'errors.review.purchaseRequired', code: 'REVIEW_PURCHASE_REQUIRED', status: 403 })
+    super({
+      message: 'errors.review.purchaseRequired',
+      code: 'REVIEW_PURCHASE_REQUIRED',
+      status: 403,
+    })
   }
 }
 
 export class ReviewProductNotFoundError extends NotFoundError {
   constructor(productId: string) {
-    super({ message: 'errors.review.productNotFound', code: 'REVIEW_PRODUCT_NOT_FOUND', details: { productId } })
+    super({
+      message: 'errors.review.productNotFound',
+      code: 'REVIEW_PRODUCT_NOT_FOUND',
+      details: { productId },
+    })
   }
 }
 

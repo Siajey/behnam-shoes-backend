@@ -1,10 +1,7 @@
-import {
-    index, integer, pgEnum, pgTable, uniqueIndex, uuid, varchar,
-} from 'drizzle-orm/pg-core'
+import { index, integer, pgEnum, pgTable, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core'
 
 import { TRACKING_STATUSES } from '@api/shipping/domain'
 import { commonTimestamps, timestamptz } from '@common/db'
-
 
 export const trackingStatusEnum = pgEnum('tracking_status', TRACKING_STATUSES)
 

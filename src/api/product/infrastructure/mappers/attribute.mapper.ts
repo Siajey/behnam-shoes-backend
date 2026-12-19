@@ -64,7 +64,8 @@ export class AttributeMapper {
 
   static valuesFromRows(rows: readonly StoredValueRow[]): AttributeValue[] {
     const groups = new Map<string, StoredValueRow[]>()
-    for (const row of rows) groups.set(row.definitionId, [...(groups.get(row.definitionId) ?? []), row])
+    for (const row of rows)
+      groups.set(row.definitionId, [...(groups.get(row.definitionId) ?? []), row])
 
     return [...groups.values()].flatMap((group): AttributeValue[] => {
       const first = group[0]
@@ -74,9 +75,13 @@ export class AttributeMapper {
         case 'text':
           return first.text !== null ? [{ definitionId, type: 'text', text: first.text }] : []
         case 'number':
-          return first.number !== null ? [{ definitionId, type: 'number', number: first.number }] : []
+          return first.number !== null
+            ? [{ definitionId, type: 'number', number: first.number }]
+            : []
         case 'boolean':
-          return first.boolean !== null ? [{ definitionId, type: 'boolean', boolean: first.boolean }] : []
+          return first.boolean !== null
+            ? [{ definitionId, type: 'boolean', boolean: first.boolean }]
+            : []
         case 'select':
           return first.optionId ? [{ definitionId, type: 'select', optionId: first.optionId }] : []
         case 'multi_select':
@@ -91,25 +96,24 @@ export class AttributeMapper {
     })
   }
 
-    static valuesToRows(
-        productId: string,
-        values: readonly AttributeValue[],
-    ): (typeof productAttributeValues.$inferInsert)[] {
-        return values.flatMap((v): (typeof productAttributeValues.$inferInsert)[] => {
-            const base = { productId, definitionId: v.definitionId }
-            switch (v.type) {
-                case 'text':
-                    return [{ ...base, textValue: v.text }]
-                case 'number':
-                    return [{ ...base, numberValue: v.number }]
-                case 'boolean':
-                    return [{ ...base, booleanValue: v.boolean }]
-                case 'select':
-                    return [{ ...base, optionId: v.optionId }]
-                case 'multi_select':
-                    return v.optionIds.map((optionId) => ({ ...base, optionId }))
-            }
-        })
-    }
-
+  static valuesToRows(
+    productId: string,
+    values: readonly AttributeValue[],
+  ): (typeof productAttributeValues.$inferInsert)[] {
+    return values.flatMap((v): (typeof productAttributeValues.$inferInsert)[] => {
+      const base = { productId, definitionId: v.definitionId }
+      switch (v.type) {
+        case 'text':
+          return [{ ...base, textValue: v.text }]
+        case 'number':
+          return [{ ...base, numberValue: v.number }]
+        case 'boolean':
+          return [{ ...base, booleanValue: v.boolean }]
+        case 'select':
+          return [{ ...base, optionId: v.optionId }]
+        case 'multi_select':
+          return v.optionIds.map((optionId) => ({ ...base, optionId }))
+      }
+    })
+  }
 }

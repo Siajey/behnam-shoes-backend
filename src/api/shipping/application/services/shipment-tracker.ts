@@ -1,5 +1,8 @@
 import {
-  IShipmentRepository, Shipment, ShipmentVersionConflictError, ShippingCarrierError,
+  IShipmentRepository,
+  Shipment,
+  ShipmentVersionConflictError,
+  ShippingCarrierError,
 } from '@api/shipping/domain'
 import { ConfigProvider } from '@common/configuration'
 import { ILogger } from '@common/logger'

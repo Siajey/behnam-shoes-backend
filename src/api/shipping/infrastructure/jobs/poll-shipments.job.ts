@@ -18,7 +18,6 @@ export class PollShipmentsJob {
 
     try {
       await this.poll.execute()
-    } catch {
-    }
+    } catch {}
   }
 }

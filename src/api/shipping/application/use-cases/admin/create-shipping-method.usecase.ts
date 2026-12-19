@@ -1,5 +1,7 @@
 import {
-  IShippingMethodRepository, ShippingCarrierNotSupportedError, ShippingMethod,
+  IShippingMethodRepository,
+  ShippingCarrierNotSupportedError,
+  ShippingMethod,
   ShippingMethodCodeAlreadyExistsError,
 } from '@api/shipping/domain'
 import { ILogger } from '@common/logger'
@@ -17,8 +19,10 @@ export default class CreateShippingMethodUseCase implements ICreateShippingMetho
   async execute(command: CreateShippingMethodCommand, actorId: string): Promise<ShippingMethod> {
     const method = ShippingMethod.create(command)
 
-    if (!this.carriers.has(method.carrier)) throw new ShippingCarrierNotSupportedError(method.carrier)
-    if (await this.methods.codeExists(method.code)) throw new ShippingMethodCodeAlreadyExistsError(method.code)
+    if (!this.carriers.has(method.carrier))
+      throw new ShippingCarrierNotSupportedError(method.carrier)
+    if (await this.methods.codeExists(method.code))
+      throw new ShippingMethodCodeAlreadyExistsError(method.code)
 
     await this.methods.save(method)
 

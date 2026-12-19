@@ -1,5 +1,7 @@
 import {
-  AttributeDefinition, AttributeDefinitionNotFoundError, AttributeOptionInUseError,
+  AttributeDefinition,
+  AttributeDefinitionNotFoundError,
+  AttributeOptionInUseError,
   IAttributeDefinitionRepository,
 } from '@api/product/domain'
 import { ILogger } from '@common/logger'

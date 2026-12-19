@@ -20,37 +20,37 @@ export const AUDIT_LEVELS = ['info', 'warn', 'error'] as const
 export type AuditLevel = (typeof AUDIT_LEVELS)[number]
 
 export interface VariantSnapshot {
-    price: number
-    stock: number
-    isActive: boolean
-    title: string
+  price: number
+  stock: number
+  isActive: boolean
+  title: string
 }
 
 export interface SyncChange {
-    externalId: string
-    sku: string
-    kind: ChangeKind
-    before: VariantSnapshot | null
-    after: VariantSnapshot | null
+  externalId: string
+  sku: string
+  kind: ChangeKind
+  before: VariantSnapshot | null
+  after: VariantSnapshot | null
 }
 
 export interface AuditEntry {
-    id: string
-    at: Date
-    agentId: string | null
-    event: string
-    level: AuditLevel
-    summary: string
-    data: unknown
-    ip: string | null
+  id: string
+  at: Date
+  agentId: string | null
+  event: string
+  level: AuditLevel
+  summary: string
+  data: unknown
+  ip: string | null
 }
 
 export interface PageQuery {
-    page: number
-    pageSize: number
+  page: number
+  pageSize: number
 }
 
 export interface Paged<T> {
-    items: T[]
-    total: number
+  items: T[]
+  total: number
 }

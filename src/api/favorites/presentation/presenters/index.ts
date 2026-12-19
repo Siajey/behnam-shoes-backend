@@ -1,1 +1,1 @@
-export * from "./favorite.presenter";
+export * from './favorite.presenter'

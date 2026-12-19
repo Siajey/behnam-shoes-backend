@@ -1,4 +1,4 @@
-import { beforeAll, describe,it,expect } from '@jest/globals'
+import { beforeAll, describe, it, expect } from '@jest/globals'
 import { NestFastifyApplication } from '@nestjs/platform-fastify'
 
 import { TestContext, testContextE2e } from './test-context.e2e'

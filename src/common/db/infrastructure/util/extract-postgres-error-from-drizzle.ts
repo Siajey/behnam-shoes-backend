@@ -1,37 +1,32 @@
-import {DrizzleQueryError} from "drizzle-orm";
+import { DrizzleQueryError } from 'drizzle-orm'
 
 interface PostgresError {
-    code: string;
-    message?: string;
-    detail?: string;
-    constraint?: string;
-    table?: string;
-    column?: string;
-    schema?: string;
-    dataType?: string;
+  code: string
+  message?: string
+  detail?: string
+  constraint?: string
+  table?: string
+  column?: string
+  schema?: string
+  dataType?: string
 }
 
 interface ErrorWithCause extends Error {
-    cause?: unknown;
+  cause?: unknown
 }
 
-export const extractPostgresError = (
-    error: DrizzleQueryError,
-): PostgresError | undefined => {
-    let cause: unknown = (error as ErrorWithCause).cause;
+export const extractPostgresError = (error: DrizzleQueryError): PostgresError | undefined => {
+  let cause: unknown = (error as ErrorWithCause).cause
 
-    while (cause instanceof Error) {
-        const current = cause as ErrorWithCause;
+  while (cause instanceof Error) {
+    const current = cause as ErrorWithCause
 
-        if (
-            'code' in current &&
-            typeof current.code === 'string'
-        ) {
-            return current as PostgresError;
-        }
-
-        cause = current.cause;
+    if ('code' in current && typeof current.code === 'string') {
+      return current as PostgresError
     }
 
-    return undefined;
-};
+    cause = current.cause
+  }
+
+  return undefined
+}

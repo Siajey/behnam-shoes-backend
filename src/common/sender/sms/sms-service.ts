@@ -13,6 +13,5 @@ export default class SMSService implements IMessageSender {
     to: User[],
     path: string,
     replacements: { [p: string]: string },
-  ): Promise<void> {
-  }
+  ): Promise<void> {}
 }

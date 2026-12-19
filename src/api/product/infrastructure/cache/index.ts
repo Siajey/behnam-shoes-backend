@@ -1,1 +1,1 @@
-export * from "./catalog-cache";
+export * from './catalog-cache'

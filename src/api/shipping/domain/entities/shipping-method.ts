@@ -61,30 +61,59 @@ export class ShippingMethod {
     const service = d.service.trim()
 
     if (name.length < 1 || name.length > 60) throw new InvalidShippingMethodError('name')
-    if (description !== null && description.length > 200) throw new InvalidShippingMethodError('description')
+    if (description !== null && description.length > 200)
+      throw new InvalidShippingMethodError('description')
     if (!CODE_PATTERN.test(carrier)) throw new InvalidShippingMethodError('carrier')
     if (service.length < 1 || service.length > 50) throw new InvalidShippingMethodError('service')
     if (!isInteger(d.position, 0)) throw new InvalidShippingMethodError('position')
-    if (d.fallbackFee !== null && !isInteger(d.fallbackFee, 0)) throw new InvalidShippingMethodError('fallbackFee')
-    if (d.freeThreshold !== null && !isInteger(d.freeThreshold, 1)) throw new InvalidShippingMethodError('freeThreshold')
+    if (d.fallbackFee !== null && !isInteger(d.fallbackFee, 0))
+      throw new InvalidShippingMethodError('fallbackFee')
+    if (d.freeThreshold !== null && !isInteger(d.freeThreshold, 1))
+      throw new InvalidShippingMethodError('freeThreshold')
     if (!isInteger(d.handlingFee, 0)) throw new InvalidShippingMethodError('handlingFee')
 
     return { ...d, name, description, carrier, service }
   }
 
-  get id() { return this.props.id }
-  get code() { return this.props.code }
-  get name() { return this.props.name }
-  get description() { return this.props.description }
-  get carrier() { return this.props.carrier }
-  get service() { return this.props.service }
-  get isActive() { return this.props.isActive }
-  get position() { return this.props.position }
-  get fallbackFee() { return this.props.fallbackFee }
-  get freeThreshold() { return this.props.freeThreshold }
-  get handlingFee() { return this.props.handlingFee }
-  get createdAt() { return this.props.createdAt }
-  get updatedAt() { return this.props.updatedAt }
+  get id() {
+    return this.props.id
+  }
+  get code() {
+    return this.props.code
+  }
+  get name() {
+    return this.props.name
+  }
+  get description() {
+    return this.props.description
+  }
+  get carrier() {
+    return this.props.carrier
+  }
+  get service() {
+    return this.props.service
+  }
+  get isActive() {
+    return this.props.isActive
+  }
+  get position() {
+    return this.props.position
+  }
+  get fallbackFee() {
+    return this.props.fallbackFee
+  }
+  get freeThreshold() {
+    return this.props.freeThreshold
+  }
+  get handlingFee() {
+    return this.props.handlingFee
+  }
+  get createdAt() {
+    return this.props.createdAt
+  }
+  get updatedAt() {
+    return this.props.updatedAt
+  }
 
   update(changes: Partial<ShippingMethodInput>): void {
     const defined = Object.fromEntries(

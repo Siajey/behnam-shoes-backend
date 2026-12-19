@@ -1,0 +1,13 @@
+{
+  "name": "behnam-shoes-migration",
+  "private": true,
+  "scripts": {
+    "migrate": "NODE_ENV=production npx drizzle-kit migrate"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "drizzle-kit": "^0.31.10",
+    "postgres": "^3.4.9",
+    "drizzle-orm": "^0.45.2"
+  }
+}

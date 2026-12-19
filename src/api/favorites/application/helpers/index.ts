@@ -1,1 +1,1 @@
-export * from "./paginate-favorite";
+export * from './paginate-favorite'

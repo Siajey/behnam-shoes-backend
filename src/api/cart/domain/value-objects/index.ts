@@ -1,2 +1,2 @@
-export * from "./purchasable-variant";
+export * from './purchasable-variant'
 export * from './pricing-result'

@@ -1,1 +1,1 @@
-export * from "./favorite.providers";
+export * from './favorite.providers'

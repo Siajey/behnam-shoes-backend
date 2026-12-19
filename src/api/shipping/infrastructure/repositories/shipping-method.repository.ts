@@ -2,7 +2,7 @@ import { IShippingMethodRepository, ShippingMethod } from '@api/shipping/domain'
 import { Inject, Injectable } from '@nestjs/common'
 import { asc, eq, SQL } from 'drizzle-orm'
 
-import {  Database } from '@common/db'
+import { Database } from '@common/db'
 import { DATABASE } from '@common/di'
 
 import * as schema from '../models'

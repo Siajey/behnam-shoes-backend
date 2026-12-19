@@ -17,14 +17,13 @@ import * as schema from '../models/user.model'
 import { ProfileMapper, UserMapper } from '../mappers'
 import { profiles } from '../models/profile.model'
 
-
 const USER_SELECT = {
-    id: schema.users.id,
-    phoneNumber: schema.users.phoneNumber,
-    status: schema.users.status,
-    role: schema.users.role,
-    updatedAt: schema.users.updatedAt,
-    createdAt: schema.users.createdAt,
+  id: schema.users.id,
+  phoneNumber: schema.users.phoneNumber,
+  status: schema.users.status,
+  role: schema.users.role,
+  updatedAt: schema.users.updatedAt,
+  createdAt: schema.users.createdAt,
 }
 
 @Injectable()
@@ -35,9 +34,7 @@ export class UserRepository implements IUserRepository {
     return this.db.delete(schema.users).where(eq(schema.users.id, userId))
   }
 
-  async findAll(
-    dto: ListUsersQuery,
-  ): Promise<{ users: User[]; nextCursor: string | null}> {
+  async findAll(dto: ListUsersQuery): Promise<{ users: User[]; nextCursor: string | null }> {
     const builder = new DrizzleGetItemsQueryBuilder(
       dto,
       schema.users,
@@ -61,10 +58,7 @@ export class UserRepository implements IUserRepository {
     const lastRow = pageRows[pageRows.length - 1]
     const nextCursor =
       hasMore && lastRow
-        ? DrizzleGetItemsQueryBuilder.encodeCursor(
-            lastRow[builder['primarySortField']],
-            lastRow.id,
-          )
+        ? DrizzleGetItemsQueryBuilder.encodeCursor(lastRow[builder['primarySortField']], lastRow.id)
         : null
 
     return {
@@ -128,9 +122,7 @@ export class UserRepository implements IUserRepository {
       })
     return {
       ...UserMapper.toDomain(userRow),
-      profile: userRow?.profile
-        ? ProfileMapper.toDomain(userRow.profile)
-        : null,
+      profile: userRow?.profile ? ProfileMapper.toDomain(userRow.profile) : null,
     }
   }
 
@@ -163,81 +155,80 @@ export class UserRepository implements IUserRepository {
     return UserMapper.toDomain(userRow)
   }
 
-    async update(id: string, user: Partial<User>): Promise<User> {
-        const now = new Date()
-        const { profile, ...userData } = user
-
-        const userRow = await this.db.transaction(async (tx) => {
-            const [updatedUser] = await tx
-                .update(schema.users)
-                .set({
-                    ...stripUndefined(userData),
-                    updatedAt: now,
-                })
-                .where(eq(schema.users.id, id))
-                .returning(USER_SELECT)
-
-            if (!updatedUser) {
-                throw new NotFoundError({
-                    message: 'errors.user.notFound',
-                })
-            }
-
-            let profileRow: typeof profiles.$inferSelect | null
-
-            if (profile !== undefined) {
-                const [savedProfile] = await tx
-                    .insert(profiles)
-                    .values({
-                        userId: id,
-                        ...stripUndefined(profile ?? {}),
-                        updatedAt: now,
-                    })
-                    .onConflictDoUpdate({
-                        target: profiles.userId,
-                        set: {
-                            ...stripUndefined(profile ?? {}),
-                            updatedAt: now,
-                        },
-                    })
-                    .returning()
-
-                profileRow = savedProfile
-            } else {
-                const [existingProfile] = await tx
-                    .select()
-                    .from(profiles)
-                    .where(eq(profiles.userId, id))
-                    .limit(1)
-
-                profileRow = existingProfile ?? null
-            }
-
-            return {
-                ...updatedUser,
-                profile: profileRow,
-            }
-        })
-
-        return UserMapper.toDomainWithProfile(userRow,userRow.profile)
-    }
-  async updateByPhoneNumber(phoneNumber: string, user: Partial<User>): Promise<User> {
+  async update(id: string, user: Partial<User>): Promise<User> {
     const now = new Date()
-      const [updatedUser] = await this.db
+    const { profile, ...userData } = user
+
+    const userRow = await this.db.transaction(async (tx) => {
+      const [updatedUser] = await tx
         .update(schema.users)
         .set({
-          ...stripUndefined(user),
+          ...stripUndefined(userData),
           updatedAt: now,
         })
-        .where(eq(schema.users.phoneNumber, phoneNumber))
+        .where(eq(schema.users.id, id))
         .returning(USER_SELECT)
 
-      if (!updatedUser)
+      if (!updatedUser) {
         throw new NotFoundError({
           message: 'errors.user.notFound',
         })
+      }
 
-      return UserMapper.toDomain(updatedUser)
-    }
+      let profileRow: typeof profiles.$inferSelect | null
 
+      if (profile !== undefined) {
+        const [savedProfile] = await tx
+          .insert(profiles)
+          .values({
+            userId: id,
+            ...stripUndefined(profile ?? {}),
+            updatedAt: now,
+          })
+          .onConflictDoUpdate({
+            target: profiles.userId,
+            set: {
+              ...stripUndefined(profile ?? {}),
+              updatedAt: now,
+            },
+          })
+          .returning()
+
+        profileRow = savedProfile
+      } else {
+        const [existingProfile] = await tx
+          .select()
+          .from(profiles)
+          .where(eq(profiles.userId, id))
+          .limit(1)
+
+        profileRow = existingProfile ?? null
+      }
+
+      return {
+        ...updatedUser,
+        profile: profileRow,
+      }
+    })
+
+    return UserMapper.toDomainWithProfile(userRow, userRow.profile)
+  }
+  async updateByPhoneNumber(phoneNumber: string, user: Partial<User>): Promise<User> {
+    const now = new Date()
+    const [updatedUser] = await this.db
+      .update(schema.users)
+      .set({
+        ...stripUndefined(user),
+        updatedAt: now,
+      })
+      .where(eq(schema.users.phoneNumber, phoneNumber))
+      .returning(USER_SELECT)
+
+    if (!updatedUser)
+      throw new NotFoundError({
+        message: 'errors.user.notFound',
+      })
+
+    return UserMapper.toDomain(updatedUser)
+  }
 }
