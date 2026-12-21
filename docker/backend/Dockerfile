@@ -1,12 +1,13 @@
 # Stage 1: Build
-FROM node:26.15.0-bookworm-slim AS builder
+FROM public.ecr.aws/docker/library/node:26.15.0-bookworm-slim AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM node:26.15.0-bookworm-slim
+FROM public.ecr.aws/docker/library/node:26.15.0-bookworm-slim
+
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends netcat-openbsd \

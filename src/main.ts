@@ -45,6 +45,7 @@ async function bootstrap() {
     app.useLogger(app.get(Logger))
     const configService = app.get<NestConfigProvider>(CONFIG_PROVIDER)
     const globalApiResponseInterceptor = app.get(ApiResponseInterceptor)
+
     const isProd = configService.get('NODE_ENV') === 'production'
     await app.register(fastifySecureSession, {
       secret: readSecret(`${process.env.APP_NAME}_SESSION_SECRET_CURRENT`) ?? randomUUID(),

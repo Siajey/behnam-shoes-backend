@@ -6,6 +6,13 @@ import { NestConfigProvider } from './nest-config.service'
 
 const ROOT_DIR = process.cwd()
 
+if (
+  process.env.NODE_ENV === 'production' &&
+  process.env.ROTATION_SECRET_PATH_PREFIX === undefined
+) {
+  console.log('Set ROTATION_SECRET_PATH_PREFIX environment in docker or nodejs ')
+}
+
 @Global()
 @Module({
   imports: [
@@ -14,7 +21,9 @@ const ROOT_DIR = process.cwd()
       validatePredefined: true,
       envFilePath: [
         ROOT_DIR + `/env/${process.env.NODE_ENV}/.env`,
-        process.env.NODE_ENV === 'production' ? '/run/app-secrets/secret-state.env' : '',
+        process.env.NODE_ENV === 'production'
+          ? `/run/app-secrets/${process.env.ROTATION_SECRET_PATH_PREFIX}-secret-state.env`
+          : '',
       ],
     }),
   ],

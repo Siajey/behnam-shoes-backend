@@ -39,10 +39,10 @@ export const Secrets = new Set([
   `${APP_NAME}_TIPAX_PASSWORD`,
   `${APP_NAME}_TIPAX_API_KEY`,
   `${APP_NAME}_TIPAX_BASE_URL`,
-  `${APP_NAME}_SMS_PROVIDER_HOST_NAME`,
-  `${APP_NAME}_SMS_PROVIDER_PORT`,
+  `${APP_NAME}_SMS_PROVIDER_FROM`,
+  `${APP_NAME}_SMS_PROVIDER_USERNAME`,
+  `${APP_NAME}_SMS_PROVIDER_PASSWORD`,
   `${APP_NAME}_SMS_PROVIDER_API_PATH`,
-  `${APP_NAME}_SMS_PROVIDER_API_TOKEN`,
 ])
 export const readSecret = (secretName: string) => {
   const secretPath = path.join('/run/secrets', secretName)
