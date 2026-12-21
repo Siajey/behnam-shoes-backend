@@ -1,5 +1,5 @@
 import { CookieModel } from '@common/api'
-import { IHashGenerator, ITokenService } from '@common/security'
+import { getVerificationSecrets, IHashGenerator, ITokenService, SecretType } from '@common/security'
 import { ConfigProvider } from '@common/configuration'
 import { ISessionService } from '@api/session/application'
 
@@ -79,12 +79,12 @@ export class SessionTokensService implements ISessionService {
       this.generateAuthToken(
         '1h',
         identifier,
-        this.configService.get('ACCESS_TOKEN_SECRET_CURRENT'),
+        getVerificationSecrets(this.configService, SecretType.ACCESS_TOKEN)[0],
       ),
       this.generateAuthToken(
         '7d',
         identifier,
-        this.configService.get('REFRESH_TOKEN_SECRET_CURRENT'),
+        getVerificationSecrets(this.configService, SecretType.REFRESH_TOKEN)[0],
       ),
     ])
 
