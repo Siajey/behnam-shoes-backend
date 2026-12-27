@@ -1,9 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common'
 
-import { ShippingCarrierError, TrackingStatus } from '@api/shipping/domain'
 import { CarrierTracking, IShippingCarrier } from '@api/shipping/application'
+import { ShipmentCharges, ShippingCarrierError, TrackingStatus } from '@api/shipping/domain'
 import { ConfigProvider } from '@common/configuration'
 import { CIRCUIT_BREAKER_FACTORY, CONFIG_PROVIDER } from '@common/di'
+import { rialToToman } from '@common/money'
 import { CircuitBreakerError, ICircuitBreaker, ICircuitBreakerFactory } from '@common/resilience'
 
 import { isCarrierOutage } from './carrier-outage'
@@ -36,6 +37,19 @@ interface TipaxTrackingResponse {
   senderCityName?: string
   receiverCityName?: string
   dispatchCount?: number
+
+  // the price, all in Rial
+  shippingCost?: number | null
+  packageService?: number | null
+  specialService?: number | null
+  smsCost?: number | null
+  barcodePrintService?: number | null
+  tax?: number | null
+  discount?: number | null
+  finalAmount?: number | null
+  prePaidAmount?: number | null
+  payInPlaceAmount?: number | null
+  paymentKindName?: string | null
 }
 
 const DEFAULT_TOKEN_PATH = '/api/OM/v3/Account/token'
@@ -43,30 +57,15 @@ const DEFAULT_TOKEN_PATH = '/api/OM/v3/Account/token'
 const DEFAULT_TRACKING_PATH = '/api/OM/v3/Tracking/BriefTracking/{trackingCode}'
 
 const STATUS_RULES: { status: TrackingStatus; pattern: RegExp }[] = [
-  {
-    status: 'returned',
-    pattern: /return|مرجوع|برگشت/i,
-  },
-  {
-    status: 'failed',
-    pattern: /cancel|undeliver|fail|لغو|ناموفق|تحویل نشد/i,
-  },
+  { status: 'returned', pattern: /return|مرجوع|برگشت/i },
+  { status: 'failed', pattern: /cancel|undeliver|fail|لغو|ناموفق|تحویل نشد/i },
   {
     status: 'out_for_delivery',
     pattern: /out.?for.?delivery|در حال توزیع|خروج برای تحویل|در مسیر تحویل/i,
   },
-  {
-    status: 'delivered',
-    pattern: /deliver|تحویل به گیرنده|تحویل شد/i,
-  },
-  {
-    status: 'picked_up',
-    pattern: /pick.?up|picked|جمع.?آوری|دریافت از فرستنده|تحویل از فرستنده/i,
-  },
-  {
-    status: 'created',
-    pattern: /creat|regist|ثبت/i,
-  },
+  { status: 'delivered', pattern: /deliver|تحویل به گیرنده|تحویل شد/i },
+  { status: 'picked_up', pattern: /pick.?up|picked|جمع.?آوری|دریافت از فرستنده|تحویل از فرستنده/i },
+  { status: 'created', pattern: /creat|regist|ثبت/i },
 ]
 
 const classify = (text: string | undefined): TrackingStatus | null =>
@@ -102,8 +101,9 @@ export class TipaxCarrier implements IShippingCarrier {
     })
   }
 
+  /** The contract code is 22 digits; the short barcode form is about 13 characters. Both are accepted. */
   isValidTrackingCode(code: string): boolean {
-    return /^[a-zA-Z0-9]{10,18}$/.test(code.trim())
+    return /^[a-zA-Z0-9]{10,30}$/.test(code.trim())
   }
 
   async track(trackingCode: string): Promise<CarrierTracking> {
@@ -118,7 +118,7 @@ export class TipaxCarrier implements IShippingCarrier {
     }
   }
 
-  async fetchTracking(trackingCode: string): Promise<CarrierTracking> {
+  private async fetchTracking(trackingCode: string): Promise<CarrierTracking> {
     const path = this.path('TIPAX_TRACKING_PATH', DEFAULT_TRACKING_PATH).replace(
       '{trackingCode}',
       encodeURIComponent(trackingCode.trim()),
@@ -132,10 +132,7 @@ export class TipaxCarrier implements IShippingCarrier {
     }
 
     if (response.status === 404) {
-      return {
-        status: 'created',
-        events: [],
-      }
+      return { status: 'created', events: [] }
     }
 
     if (!response.ok) {
@@ -159,13 +156,9 @@ export class TipaxCarrier implements IShippingCarrier {
         return [
           {
             key: `${event.date}|${event.description ?? ''}`,
-
             status: classify(event.description) ?? ('in_transit' as TrackingStatus),
-
             description: event.description ?? '',
-
             location: event.branch ?? null,
-
             occurredAt,
           },
         ]
@@ -180,6 +173,29 @@ export class TipaxCarrier implements IShippingCarrier {
     return {
       status: currentStatus ?? lastEvent?.status ?? 'created',
       events,
+      charges: this.toCharges(body),
+    }
+  }
+
+  /** Tipax speaks Rial; the rest of the app speaks Toman, so the conversion happens here, at the edge. */
+  private toCharges(body: TipaxTrackingResponse): ShipmentCharges | null {
+    // no price in the answer: the shipment keeps whatever price it already has
+    if (body.finalAmount === undefined || body.finalAmount === null) return null
+
+    const toman = (rial: number | null | undefined): number => rialToToman(rial ?? 0)
+
+    return {
+      freight: toman(body.shippingCost),
+      packaging: toman(body.packageService),
+      specialService: toman(body.specialService),
+      sms: toman(body.smsCost),
+      barcodePrint: toman(body.barcodePrintService),
+      tax: toman(body.tax),
+      discount: toman(body.discount),
+      total: toman(body.finalAmount),
+      prePaid: toman(body.prePaidAmount),
+      payInPlace: toman(body.payInPlaceAmount),
+      paymentKind: body.paymentKindName?.trim() || null,
     }
   }
 
@@ -198,11 +214,7 @@ export class TipaxCarrier implements IShippingCarrier {
   private async login(): Promise<string> {
     const response = await this.send('login', this.path('TIPAX_TOKEN_PATH', DEFAULT_TOKEN_PATH), {
       method: 'POST',
-
-      headers: {
-        'Content-Type': 'application/json',
-      },
-
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         username: this.config.get('TIPAX_USERNAME'),
         password: this.config.get('TIPAX_PASSWORD'),
@@ -235,10 +247,7 @@ export class TipaxCarrier implements IShippingCarrier {
 
     return this.send(stage, path, {
       method: 'GET',
-
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      headers: { Authorization: `Bearer ${token}` },
     })
   }
 
@@ -271,11 +280,6 @@ export class TipaxCarrier implements IShippingCarrier {
   }
 
   private failure(stage: string, code: string, retryable: boolean): ShippingCarrierError {
-    return new ShippingCarrierError({
-      carrier: this.name,
-      stage,
-      code,
-      retryable,
-    })
+    return new ShippingCarrierError({ carrier: this.name, stage, code, retryable })
   }
 }

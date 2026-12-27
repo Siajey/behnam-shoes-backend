@@ -1,9 +1,17 @@
 import { randomUUID } from 'node:crypto'
 
 import { ShipmentFinalError } from '../errors'
-import { advanceStatus, FINAL_TRACKING_STATUSES, TrackingStatus } from '../value-objects'
+import {
+  advanceStatus,
+  FINAL_TRACKING_STATUSES,
+  ShipmentCharges,
+  TrackingStatus,
+} from '../value-objects'
 
 const MAX_BACKOFF_MINUTES = 360
+
+const sameCharges = (a: ShipmentCharges | null, b: ShipmentCharges): boolean =>
+  a !== null && (Object.keys(b) as (keyof ShipmentCharges)[]).every((key) => a[key] === b[key])
 
 export interface ShipmentEvent {
   key: string
@@ -23,6 +31,7 @@ export interface ShipmentProps {
   events: ShipmentEvent[]
   deliveredAt: Date | null
   lastCheckedAt: Date | null
+  charges: ShipmentCharges | null
   nextCheckAt: Date
   failureCount: number
   version: number
@@ -40,6 +49,7 @@ export interface RegisterShipmentInput {
 export interface TrackingUpdate {
   status: TrackingStatus
   events: ShipmentEvent[]
+  charges?: ShipmentCharges | null
 }
 
 export class Shipment {
@@ -52,9 +62,10 @@ export class Shipment {
       ...input,
       status: 'created',
       events: [],
+      charges: null,
       deliveredAt: null,
       lastCheckedAt: null,
-      nextCheckAt: now, // due for its first check right away
+      nextCheckAt: now,
       failureCount: 0,
       version: 1,
       createdAt: now,
@@ -113,6 +124,10 @@ export class Shipment {
     return FINAL_TRACKING_STATUSES.includes(this.props.status)
   }
 
+  get charges() {
+    return this.props.charges
+  }
+
   /** The admin fixed a wrong code or carrier: start over. A finished parcel can't be changed. */
   reassign(input: Omit<RegisterShipmentInput, 'orderId'>): void {
     if (this.isFinal) throw new ShipmentFinalError()
@@ -121,6 +136,7 @@ export class Shipment {
       ...input,
       status: 'created',
       events: [],
+      charges: null,
       deliveredAt: null,
       lastCheckedAt: null,
       nextCheckAt: now,
@@ -133,7 +149,8 @@ export class Shipment {
     const known = new Set(this.props.events.map((e) => e.key))
     const added = update.events.filter((e) => !known.has(e.key))
     const nextStatus = advanceStatus(this.props.status, update.status)
-    const changed = added.length > 0 || nextStatus !== this.props.status
+    const chargesChanged = !!update.charges && !sameCharges(this.props.charges, update.charges)
+    const changed = added.length > 0 || nextStatus !== this.props.status || chargesChanged
 
     if (added.length > 0) {
       this.props.events = [...this.props.events, ...added].sort(
@@ -146,7 +163,7 @@ export class Shipment {
       const delivery = [...this.props.events].reverse().find((e) => e.status === 'delivered')
       this.props.deliveredAt = delivery?.occurredAt ?? now
     }
-
+    if (update.charges) this.props.charges = update.charges
     this.props.lastCheckedAt = now
     this.props.failureCount = 0
     this.props.nextCheckAt = this.isFinal ? now : new Date(now.getTime() + intervalMinutes * 60_000)

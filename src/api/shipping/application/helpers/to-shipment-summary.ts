@@ -16,6 +16,7 @@ export function toShipmentSummary(
     trackingUrl: carrier?.trackingUrl?.(shipment.trackingCode) ?? null,
     autoTracked: !!carrier?.track,
     status: shipment.status,
+    charges: shipment.charges,
     deliveredAt: shipment.deliveredAt,
     lastCheckedAt: shipment.lastCheckedAt,
     events: shipment.events.map((e) => ({

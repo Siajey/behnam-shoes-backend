@@ -1,4 +1,4 @@
-import { Parcel, ShippingPlace, TrackingStatus } from '@api/shipping/domain'
+import { Parcel, ShipmentCharges, ShippingPlace, TrackingStatus } from '@api/shipping/domain'
 
 export interface CarrierQuoteRequest {
   service: string
@@ -32,6 +32,7 @@ export interface CarrierTrackingEvent {
 export interface CarrierTracking {
   status: TrackingStatus
   events: CarrierTrackingEvent[]
+  charges?: ShipmentCharges | null
 }
 
 export interface IShippingCarrier {
