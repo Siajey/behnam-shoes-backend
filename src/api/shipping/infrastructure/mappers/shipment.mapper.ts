@@ -24,6 +24,7 @@ export class ShipmentMapper {
         }))
         .sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime()),
       deliveredAt: row.deliveredAt,
+      charges: row.charges ?? null,
       lastCheckedAt: row.lastCheckedAt,
       nextCheckAt: row.nextCheckAt,
       failureCount: row.failureCount,
@@ -43,6 +44,7 @@ export class ShipmentMapper {
       status: s.status,
       deliveredAt: s.deliveredAt ?? null,
       lastCheckedAt: s.lastCheckedAt ?? null,
+      charges: s.charges,
       nextCheckAt: s.nextCheckAt,
       failureCount: s.failureCount,
       version: s.version,

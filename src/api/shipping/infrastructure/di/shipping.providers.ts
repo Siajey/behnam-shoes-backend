@@ -87,6 +87,7 @@ export const ShippingUseCaseProviders = [
     SHIPPING_METHOD_REPOSITORY,
     SHIPMENT_REPOSITORY,
     SHIPPING_CARRIER_REGISTRY,
+    SHIPMENT_TRACKER,
   ]),
   createProvider(GET_SHIPMENTS_BY_ORDER_IDS, GetShipmentsByOrderIdsUseCase, [
     SHIPMENT_REPOSITORY,

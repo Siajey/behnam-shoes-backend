@@ -11,17 +11,18 @@ import {
 import { toShipmentSummary, withShipmentRetry } from '../../helpers'
 import { IRegisterShipment, RegisterShipmentCommand, ShipmentSummary } from '../../interfaces'
 import { IShippingCarrierRegistry } from '../../ports'
+import { ShipmentTracker } from '@api/shipping/application'
 
 export default class RegisterShipmentUseCase implements IRegisterShipment {
   constructor(
     private readonly methods: IShippingMethodRepository,
     private readonly shipments: IShipmentRepository,
     private readonly registry: IShippingCarrierRegistry,
+    private readonly tracker: ShipmentTracker,
   ) {}
 
   execute(command: RegisterShipmentCommand): Promise<ShipmentSummary> {
     return withShipmentRetry(async () => {
-      // a method that was deactivated since the order was placed still works here
       const method = await this.methods.findByCode(command.methodCode)
       if (!method) throw new ShippingMethodNotFoundError({ code: command.methodCode })
 
@@ -38,6 +39,7 @@ export default class RegisterShipmentUseCase implements IRegisterShipment {
           existing.reassign({ methodCode: method.code, carrier: carrier.name, trackingCode })
           await this.shipments.save(existing)
         }
+        this.refreshInBackground(command.orderId)
         return toShipmentSummary(existing, this.registry)
       }
 
@@ -49,7 +51,15 @@ export default class RegisterShipmentUseCase implements IRegisterShipment {
       })
       // lost a race with another registration: run again, it will find the existing one
       if (!(await this.shipments.create(shipment))) throw new ShipmentVersionConflictError()
+      this.refreshInBackground(command.orderId)
       return toShipmentSummary(shipment, this.registry)
     })
+  }
+
+  private refreshInBackground(orderId: string): void {
+    void (async () => {
+      const fresh = await this.shipments.findByOrderId(orderId)
+      if (fresh) await this.tracker.refresh(fresh)
+    })().catch(() => undefined)
   }
 }

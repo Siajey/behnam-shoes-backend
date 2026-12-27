@@ -10,6 +10,7 @@ export class ShipmentPresenter {
       trackingUrl: s.trackingUrl,
       autoTracked: s.autoTracked,
       status: s.status,
+      charges: s.charges,
       deliveredAt: s.deliveredAt?.toISOString() ?? null,
       lastCheckedAt: s.lastCheckedAt?.toISOString() ?? null,
       events: s.events.map((e) => ({

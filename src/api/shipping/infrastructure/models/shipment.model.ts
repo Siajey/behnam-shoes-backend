@@ -1,6 +1,15 @@
-import { index, integer, pgEnum, pgTable, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core'
+import {
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core'
 
-import { TRACKING_STATUSES } from '@api/shipping/domain'
+import { ShipmentCharges, TRACKING_STATUSES } from '@api/shipping/domain'
 import { commonTimestamps, timestamptz } from '@common/db'
 
 export const trackingStatusEnum = pgEnum('tracking_status', TRACKING_STATUSES)
@@ -15,6 +24,7 @@ export const shipments = pgTable(
     trackingCode: varchar('tracking_code', { length: 64 }).notNull(),
     status: trackingStatusEnum('status').notNull().default('created'),
     deliveredAt: timestamptz('delivered_at'),
+    charges: jsonb('charges').$type<ShipmentCharges>(),
     lastCheckedAt: timestamptz('last_checked_at'),
     nextCheckAt: timestamptz('next_check_at').notNull(),
     failureCount: integer('failure_count').notNull().default(0),

@@ -55,6 +55,7 @@ export class ShipmentRepository implements IShipmentRepository {
           status: row.status,
           deliveredAt: row.deliveredAt,
           lastCheckedAt: row.lastCheckedAt,
+          charges: row.charges,
           nextCheckAt: row.nextCheckAt,
           failureCount: row.failureCount,
           version: shipment.version + 1,

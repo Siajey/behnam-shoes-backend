@@ -26,12 +26,38 @@ export class OrderPresenter {
       paidAt: order.paidAt?.toISOString() ?? null,
     }
   }
+  static tracking(s: OrderShipmentInfo | null, audience: 'customer' | 'admin') {
+    if (!s) return null
+    return {
+      carrier: s.carrier,
+      trackingCode: s.trackingCode,
+      trackingUrl: s.trackingUrl,
+      autoTracked: s.autoTracked,
+      status: s.status,
+      deliveredAt: s.deliveredAt?.toISOString() ?? null,
+      events: s.events.map((e) => ({
+        status: e.status,
+        description: e.description,
+        location: e.location,
+        at: e.occurredAt.toISOString(),
+      })),
+      charges: s.charges
+        ? audience === 'admin'
+          ? s.charges
+          : {
+              total: s.charges.total,
+              payInPlace: s.charges.payInPlace,
+              paymentKind: s.charges.paymentKind,
+            }
+        : null,
+    }
+  }
 
   static detail(order: Order, urlOf: UrlOf, options: DetailOptions = {}) {
     return {
       ...OrderPresenter.summary(order, urlOf),
       shippingMethod: order.shippingMethod,
-      tracking: OrderPresenter.tracking(options.shipment ?? null),
+      tracking: OrderPresenter.tracking(options.shipment ?? null, 'customer'),
       totals: OrderPresenter.totals(order),
       coupon: order.coupon ? { code: order.coupon.code } : null,
       lines: order.lines.map((l) => OrderPresenter.line(l, urlOf)),
@@ -47,23 +73,6 @@ export class OrderPresenter {
       })),
     }
   }
-  static tracking(s: OrderShipmentInfo | null) {
-    if (!s) return null
-    return {
-      carrier: s.carrier,
-      trackingCode: s.trackingCode,
-      trackingUrl: s.trackingUrl,
-      autoTracked: s.autoTracked,
-      status: s.status,
-      deliveredAt: s.deliveredAt?.toISOString() ?? null,
-      events: s.events.map((e) => ({
-        status: e.status,
-        description: e.description,
-        location: e.location,
-        at: e.occurredAt.toISOString(),
-      })),
-    }
-  }
 
   static adminSummary(order: Order, urlOf: UrlOf) {
     return {
@@ -76,6 +85,7 @@ export class OrderPresenter {
   static adminDetail(order: Order, urlOf: UrlOf, options: DetailOptions = {}) {
     return {
       ...OrderPresenter.detail(order, urlOf, options),
+      tracking: OrderPresenter.tracking(options.shipment ?? null, 'admin'),
       userId: order.userId,
       lines: order.lines.map((l) => ({
         ...OrderPresenter.line(l, urlOf),

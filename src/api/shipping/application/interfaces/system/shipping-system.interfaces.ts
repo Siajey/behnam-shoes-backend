@@ -1,4 +1,10 @@
-import { ParcelLine, ShippingPlace, ShippingQuote, TrackingStatus } from '@api/shipping/domain'
+import {
+  ParcelLine,
+  ShipmentCharges,
+  ShippingPlace,
+  ShippingQuote,
+  TrackingStatus,
+} from '@api/shipping/domain'
 
 export interface QuoteShippingCommand {
   methodCode: string
@@ -20,6 +26,7 @@ export interface ShipmentSummary {
   autoTracked: boolean
   status: TrackingStatus
   deliveredAt: Date | null
+  charges: ShipmentCharges | null
   lastCheckedAt: Date | null
   events: {
     status: TrackingStatus
