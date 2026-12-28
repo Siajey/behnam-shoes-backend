@@ -18,4 +18,5 @@ export interface ICircuitBreaker {
 
 export interface ICircuitBreakerFactory {
   create(options: CircuitBreakerOptions): ICircuitBreaker
+  snapshot(): { name: string; state: CircuitState }[]
 }

@@ -42,6 +42,7 @@ export interface IShippingCarrier {
   track?(trackingCode: string): Promise<CarrierTracking>
   isValidTrackingCode?(code: string): boolean
   trackingUrl?(code: string): string | null
+  checkConnection?(): Promise<void>
 }
 
 export interface IShippingCarrierRegistry {

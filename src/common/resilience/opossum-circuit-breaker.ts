@@ -112,6 +112,10 @@ export class OpossumCircuitBreakerFactory implements ICircuitBreakerFactory {
     return breaker
   }
 
+  snapshot(): { name: string; state: CircuitState }[] {
+    return [...this.breakers.values()].map((b) => ({ name: b.name, state: b.state() }))
+  }
+
   onModuleDestroy(): void {
     for (const breaker of this.breakers.values()) breaker.shutdown()
   }

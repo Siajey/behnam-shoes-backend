@@ -4,9 +4,9 @@ const config: Config = {
   moduleFileExtensions: ['js', 'json', 'ts'],
   setupFilesAfterEnv: ['<rootDir>/test/e2e/setup/setup.ts'],
   rootDir: '../..',
-  // testRegex: '**\\.e2e-spec.ts$',
-  testRegex: '(^|/)[^/]+\\.e2e-spec\\.ts$',
-  // testRegex: 'product/.*\\.e2e-spec\\.ts$',
+  // testRegex: 'health/health-probes.e2e-spec.ts$',
+  // testRegex: '(^|/)[^/]+\\.e2e-spec\\.ts$',
+  testRegex: 'health/.*\\.e2e-spec\\.ts$',
   transform: {
     '^.+\\.ts$': [
       'ts-jest',

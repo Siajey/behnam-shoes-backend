@@ -1,4 +1,5 @@
 import {
+  CHECK_CARRIER_CONNECTIONS,
   CONFIG_PROVIDER,
   CREATE_SHIPPING_METHOD,
   createProvider,
@@ -26,6 +27,7 @@ import {
 } from '@common/di'
 
 import {
+  CheckCarrierConnectionsUseCase,
   CreateShippingMethodUseCase,
   DeleteShippingMethodUseCase,
   EditShippingMethodUseCase,
@@ -105,4 +107,9 @@ export const ShippingUseCaseProviders = [
     SHIPMENT_TRACKER,
     CONFIG_PROVIDER,
   ]),
+  createProvider<CheckCarrierConnectionsUseCase>(
+    CHECK_CARRIER_CONNECTIONS,
+    CheckCarrierConnectionsUseCase,
+    [SHIPPING_CARRIER_REGISTRY],
+  ),
 ]

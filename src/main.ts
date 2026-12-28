@@ -61,7 +61,9 @@ async function bootstrap() {
     await applyHelmet(app, configService.get('NODE_ENV'))
     await applyCors(app, configService)
     await app.register(multipart)
-    app.setGlobalPrefix(`/api/${configService.get('API_VERSION')}`)
+    app.setGlobalPrefix(`/api/${configService.get('API_VERSION')}`, {
+      exclude: ['health/live', 'health/ready'],
+    })
     app.useGlobalInterceptors(globalApiResponseInterceptor)
     app.useGlobalFilters(globalExceptionFilter)
     const port = configService.get('PORT') || 3000

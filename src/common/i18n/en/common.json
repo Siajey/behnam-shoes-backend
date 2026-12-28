@@ -189,5 +189,11 @@
     "jobRetrySuccess": "Accounting job queued for retry successfully.",
     "jobResolveSuccess": "Accounting job resolved successfully.",
     "diagnosticSuccess": "Accounting diagnostic job queued successfully."
+  },
+  "health": {
+    "live": "The application process is running.",
+    "ready": "The application is ready.",
+    "notReady": "The application is not ready.",
+    "report": "Health report retrieved successfully."
   }
 }
