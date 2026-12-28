@@ -89,6 +89,10 @@ jobs:
 
       REVIEW_REQUIRE_PURCHASE: true
 
+      HEALTH_MONITOR_ENABLED: false
+      HEALTH_MAX_EVENT_LOOP_DELAY_MS: 500
+      HEALTH_MAX_HEAP_RATIO: 0.9
+      HEALTH_ACCOUNTING_MAX_DATA_AGE_HOURS: 36
     steps:
       - name: Checkout
         uses: actions/checkout@v4
