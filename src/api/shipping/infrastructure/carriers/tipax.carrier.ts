@@ -106,6 +106,19 @@ export class TipaxCarrier implements IShippingCarrier {
     return /^[a-zA-Z0-9]{10,30}$/.test(code.trim())
   }
 
+  async checkConnection(): Promise<void> {
+    if (!this.config.getOptional('TIPAX_USERNAME'))
+      throw this.failure('health', 'not_configured', false)
+
+    try {
+      this.token = null
+      await this.breaker.execute(() => this.accessToken())
+    } catch (error) {
+      if (error instanceof CircuitBreakerError) throw this.failure('health', 'circuit_open', true)
+      throw error
+    }
+  }
+
   async track(trackingCode: string): Promise<CarrierTracking> {
     try {
       return await this.breaker.execute(() => this.fetchTracking(trackingCode))

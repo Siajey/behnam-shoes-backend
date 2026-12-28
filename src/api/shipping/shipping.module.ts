@@ -5,6 +5,7 @@ import { UserModule } from '@api/users'
 import { SessionModule } from '@api/session'
 import { DatabaseModule } from '@common/db'
 import {
+  CHECK_CARRIER_CONNECTIONS,
   GET_SHIPMENTS_BY_ORDER_IDS,
   LIST_DELIVERED_ORDER_IDS,
   QUOTE_SHIPPING,
@@ -79,6 +80,7 @@ import {
     REGISTER_SHIPMENT,
     GET_SHIPMENTS_BY_ORDER_IDS,
     LIST_DELIVERED_ORDER_IDS,
+    CHECK_CARRIER_CONNECTIONS,
   ],
 })
 export class ShippingModule {}

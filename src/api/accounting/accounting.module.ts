@@ -8,6 +8,7 @@ import {
   AGENT_REPOSITORY,
   AUDIT_REPOSITORY,
   CUSTOMER_LINK_REPOSITORY,
+  GET_ACCOUNTING_STATUS,
   INVOICE_ORDERS,
   JOB_REPOSITORY,
   SYNC_REPOSITORY,
@@ -48,5 +49,6 @@ import { OrderModule } from '@api/order/order.module'
     AgentAuthGuard,
     AccountingMaintenanceJob,
   ],
+  exports: [GET_ACCOUNTING_STATUS]
 })
 export class AccountingModule {}

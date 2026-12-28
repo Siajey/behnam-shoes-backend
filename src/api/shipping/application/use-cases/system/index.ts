@@ -4,3 +4,4 @@ export { default as ListDeliveredOrderIdsUseCase } from './list-delivered-order-
 export { default as PollShipmentsUseCase } from './poll-shipments.usecase'
 export { default as RefreshShipmentUseCase } from './refresh-shipment.usecase'
 export { default as RegisterShipmentUseCase } from './register-shipment.usecase'
+export { default as CheckCarrierConnectionsUseCase } from './check-carrier-connections.usecase'
